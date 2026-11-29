@@ -5,7 +5,14 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>次元坐标 · 中国动漫巡礼地图（全量双图版）</title>
-<meta name="description" content="中国动画、动画电影与特摄的取景地、剧情地巡礼地图。">
+<meta name="description" content="把中国动画、动画电影与特摄里出现过的真实取景地、建筑原型与剧情设定地，按作品年份落到地图上，逐点配动画截图与实景对照。">
+<meta name="theme-color" content="#0b1214">
+<meta property="og:type" content="website">
+<meta property="og:title" content="次元坐标 · 中国动漫巡礼地图">
+<meta property="og:description" content="中国动画 / 动画电影 / 特摄取景地、原型与剧情地双图对照地图。">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10' fill='%23d9a95c'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%230b1214'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
 <style>
@@ -57,6 +64,7 @@ h1 span{color:var(--gold2)}
 .pchip.on{background:rgba(217,169,92,.2);border-color:var(--gold);color:var(--gold2);font-weight:700}
 .pchip.exact{border-color:rgba(79,154,145,.45)}
 .pchip.pending{border-color:rgba(196,99,60,.55)}
+.pchip.story{border-color:rgba(121,80,143,.5)}
 .pchip.muted{opacity:.72}
 .pairhint{padding:6px 18px 0;font-size:9px;line-height:1.45;color:var(--muted)}
 .list{flex:1;overflow:auto;padding:8px 10px 24px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
@@ -79,6 +87,8 @@ h1 span{color:var(--gold2)}
 .spots{display:none;padding:0 4px 10px 52px}
 .work.open .spots{display:block}
 .spot{display:flex;gap:9px;align-items:center;padding:8px 6px;border-radius:7px;cursor:pointer;transition:.15s}
+.citygroup{margin-top:4px}
+.cityg{font-size:9px;letter-spacing:.12em;color:#8a918a;padding:6px 6px 2px;text-transform:uppercase}
 .spot:hover{background:rgba(242,232,213,.06)}
 .spot.sel{background:rgba(217,169,92,.13);box-shadow:inset 2px 0 0 var(--gold)}
 .thumb{width:32px;height:32px;border-radius:5px;object-fit:cover;filter:saturate(.9);flex:none;background:var(--ink3)}
@@ -158,18 +168,24 @@ figure.single.photo img{max-height:31vh}
 
 .note{margin-top:12px;font-size:11px;line-height:1.75;color:var(--paper2)}
 .note strong{color:var(--gold2);font-weight:600}
-.dfoot{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:14px}
+.dfoot{display:flex;gap:10px;align-items:center;margin-top:14px}
 .dfoot a{font-size:10px;color:var(--gold2)}
-.dfoot button{border:1px solid var(--line2);background:transparent;color:var(--paper2);border-radius:6px;font-size:10px;padding:7px 9px}
+.dfoot button{border:1px solid var(--line2);background:transparent;color:var(--paper2);border-radius:6px;font-size:10px;padding:7px 9px;cursor:pointer}
+.dfoot #wishBtn{margin-left:auto}
 .toast{position:absolute;left:50%;top:74px;transform:translateX(-50%);z-index:600;background:rgba(217,169,92,.95);color:#1b1408;
   font-size:11px;font-weight:700;padding:8px 12px;border-radius:999px;opacity:0;pointer-events:none;transition:.2s}
 .toast.show{opacity:1}
+.lightbox{position:fixed;inset:0;z-index:1000;background:rgba(8,16,18,.92);display:none;place-items:center;padding:30px}
+.lightbox.show{display:grid}
+.lightbox img{max-width:92vw;max-height:86vh;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.lb-close{position:absolute;top:18px;right:22px;background:none;border:0;color:#f2e8d5;font-size:28px;cursor:pointer;line-height:1}
 /* 弹窗 */
 .modal{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;padding:22px}
 .modal.show{display:flex}
 .modal-card{width:min(620px,100%);max-height:84vh;overflow:auto;background:linear-gradient(180deg,#142023,#0b1214);
   border:1px solid var(--line2);border-radius:14px;padding:22px 22px 18px;box-shadow:0 30px 90px rgba(0,0,0,.6)}
 .modal-card h2{font-family:var(--serif);font-size:22px;margin:0 0 10px;color:var(--gold2)}
+.modal-card h3{font-size:12px;letter-spacing:.08em;color:var(--gold2);margin:14px 0 6px}
 .modal-card p{font-size:11px;line-height:1.85;color:var(--paper2);margin:0 0 10px}
 .modal-card .small{font-size:10px;color:var(--muted)}
 .modal-card .x{float:right;border:0;background:none;color:var(--muted);font-size:18px}
@@ -274,6 +290,7 @@ body.slim .detail{left:auto;right:20px;top:20px;bottom:auto;max-height:calc(100v
       <button class="pchip on" data-p="all">全部配对</button>
       <button class="pchip exact" data-p="exact">已核 <b id="cExact">0</b></button>
       <button class="pchip pending" data-p="pending">待核 <b id="cPending">0</b></button>
+      <button class="pchip story" data-p="story">剧情地 <b id="cStory">0</b></button>
       <button class="pchip muted" data-p="unmarked">未标 <b id="cUnmarked">0</b></button>
     </div>
     <div class="pairhint">绿=同机位/同建筑/同街区/原型/官方对照，黄=待核泛图；未标多为 anitabi 原始点。</div>
@@ -310,6 +327,7 @@ body.slim .detail{left:auto;right:20px;top:20px;bottom:auto;max-height:calc(100v
     </div>
     <div class="detail" id="detail"></div>
     <div class="toast" id="toast"></div>
+    <div class="lightbox" id="lightbox"><button class="lb-close" id="lbClose">×</button><img id="lbImg" alt="大图"></div>
     <div class="v2tools">
       <button id="tRandom" title="随机一部作品" aria-label="随机一部作品"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20l5-5M21 3l-6 6M4 4l5 5M16 21h5v-5M21 21l-6-6"/></svg></button>
       <button id="tFit" title="回到全国" aria-label="回到全国"><svg viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button>
@@ -322,13 +340,15 @@ body.slim .detail{left:auto;right:20px;top:20px;bottom:auto;max-height:calc(100v
   <div class="modal-card">
     <button class="x" id="closeAbout">×</button>
     <h2>关于这张地图</h2>
-    <p>“次元坐标”把中国动画、动画电影、特摄里出现过的真实地点，按作品年份落到地图上。金色圆点是动画取景/建筑原型，钢蓝方块是特摄取景，空心菱形是<strong>剧情设定地</strong>——角色在故事里去过的中国地点，但剧组并没有到当地实拍。</p>
-    <p>这版共 231 部作品、759 个地点、31 个省区（含港澳台），每个地点均配剧照与实景；其中 37 部国产特摄为“待考条目”，只进作品表、不生成占位坐标。本轮又把《大头儿子和小头爸爸》《大耳朵图图》《淘气包马小跳》《超级飞侠》4 部有现实原型的作品补入，并把《黑猫警长》《阿衰》《小虎还乡》列为“已核查·暂不落坐标”。另从抖音“279部”片单中补入《中华小子》《海宝来了》《三毛流浪记》《阿凡提之奇缘历险》4部有现实原型的作品：天童寺、天一阁、开封城楼、上海世博园、外白渡桥/黄浦江边、喀什高台民居。另有 97 部作品、395 个 anitabi 中国点位为补录层，单独标为“anitabi 原始点位”，不与原核实层混同。另据两条 B 站国漫实景视频补入《安菟！安菟！》外滩、《梦塔·雪谜城》南京路，以及《中国唱诗班》的州桥老街、嘉定孔庙、南水关、汇龙潭；第 2 条视频里的灵隐寺属于《黑神话：悟空》游戏扫描，不混入动画条目。另据抖音 @Explosion 图文补入《呼唤少女》主场景广州市第三中学，并用同机位对照图替换一德路、珠江沿岸、海珠广场、海之星。补入《巴啦啦小魔仙》的深圳承翰学校、园山妙觉寺塔林、见山楼、广州长隆欢乐世界、罗湖万象城冰场；《快乐酷宝》暂未查到可靠实景，不硬凑，先列为特摄待考条目。另按国产特摄片单补入火力少年王、战斗王EX、金甲战士、爆丸小子、天火传说、泰拉星环、威比斯达、超时空护卫队、铠甲勇士星曜诀醒、超限斗神等待考作品；待考条目只进作品表，不生成占位坐标。新增《西游记（1999动画版）》《美猴王》的花果山、水帘洞、火焰山、通天河、西梁女国、五行山、高老庄、流沙河、雷音寺；《镖人》的赤沙镇、玉门关、敦煌、龟兹、长安；《长歌行》的长安、幽州、朔州、突厥北地、回纥；并补《大闹天宫》《大圣归来》的花果山线；新增《红楼梦（漫画/动画）》大观园/恭王府/苏州园林线、《水浒传（漫画/动画）》梁山泊/大名府/沧州/杭州线、《三国演义（2009动画版）》官渡/赤壁/长坂坡/五丈原/白帝城线、《三国志（横山光辉漫画）》成都武侯祠/落凤坡/剑阁线。赛罗上海东方明珠、迪迦昆仑山仍标“剧情地”，不冒充实拍。图片配对新增“同机位 / 同建筑 / 同街区 / 原型 / 待核”标记：能确认的标绿，仍共用泛剧照的标黄，不再把泛图当作对应场景。</p>
-    <p><strong>anitabi 补录层：</strong>从 anitabi 当前中国境内点位中，按动画电影、动画剧集、WEB 动画、漫画、特摄范围补入 97 部作品、395 处点位；同一机位 50 米内已合并。作品、点位与截图来自 anitabi 用户贡献，按 CC BY-NC-SA 4.0 署名共享，仅作个人非商业巡礼参考；详情卡保留原始图源与原图链接。</p>
-    <p>每个地点都配一张剧照与一张实景：剧照优先用 anitabi 同一点位截图；该作品没有点位截图时，用该作品的公开剧照并标注“作品剧照”；anitabi 图在当前网络无法加载时，会自动回退到同作品公开剧照。实景来自百度图片检索结果，保留平台水印，并写明来源站点与原页链接。图片版权归原作者，仅作个人非商业巡礼参考；如有侵权请告知，<strong>侵权速删</strong>。</p>
-    <p><strong>平台补录：</strong>本轮从微博“上海国漫同款机位”、澎湃新闻青浦探访、携程/小红书花桥打卡中新增 4 个点位：梅赛德斯-奔驰文化中心（《全职高手》）、青浦图书馆阶梯桥与夏阳湖步行街（《铠甲勇士》）、游站·未来城（《铠甲勇士捕将》）。这 4 条均标为“平台线索 · 待核”，不与 anitabi 原始点位或原核实层混同。</p>
-    <p>本轮按“内容里出现的地点”重做，删去主题乐园、总部和创作中心。补《猪猪侠·不可思议的世界》的广州塔、琶洲展馆、逢源路西关骑楼；《喜羊羊与灰太狼》仅总导演提到大电影出现广州塔，具体片名与镜头未载，标为建筑原型；《熊出没·年年有熊》补长江索道、长江国际、钓鱼城，连同李子坝、洪崖洞、十八梯、磁器口、千厮门大桥共 8 个片中地标。奶龙、开心锤锤没有查到内容中出现的真实中国地点，暂不收录，避免用主题乐园充数。</p>
-    <p class="small">数据口径：坐标是地点中心点，非拍摄机位；剧情地只代表故事发生地。来源链接在每张详情卡底部。本轮从 anitabi 开放 API 补齐 345 个点位各自的动画截图，另按同名地点补 17 组建筑/街区对照；随后换成《我是江小白》8 组片内截图、拆开《昨日青空》5 组官微“从实景到动画”对比图、补《肆式青春》4 组片内截图，又补《一人之下》金鼎轩、《铠甲勇士》大商新玛特与劳动公园、《铠甲勇士刑天》天津之眼/海河大桥/塘沽南站/汇港苑/泰达足球场/天河产业园/赤峰桥/南翠屏晓月桥 11 组。本轮先把 50 个“anitabi 点位 xxxx”技术占位、5 个同作品同地点重复条清理掉，避免无地名条目充数；再把《昨日青空》铁道路口换成片方“从实景到动画”对照，章府里6号楼换成同一木门的动画/实景对照，大寺前按同街区标。截至本轮，已核 411 组（同机位 359、同建筑 26、同街区 12、原型 2、官方媒体对照 12），306 组仍标“待核”，42 组未标，没有硬凑。最后更新：2026-11-24。</p>
+    <h3>这是什么</h3>
+    <p>“次元坐标”把中国动画、动画电影、特摄里出现过的地点，按作品年份落到地图上。金色圆点是动画取景 / 建筑原型，钢蓝方块是特摄取景，空心菱形是<strong>剧情设定地</strong>——角色在故事里去过的中国地点，但剧组并没有到当地实拍。当前共 <strong>231 部作品、759 个地点、31 个省区</strong>（含港澳台）；其中 47 部国产特摄 / 动画为“待考条目”，只进作品表、不生成占位坐标。</p>
+    <h3>数据口径</h3>
+    <p>配对状态分四类：<strong>已核</strong>（同机位 / 同建筑 / 同街区 / 原型 / 官方对照）、<strong>待核</strong>（真实取景地，图还没逐点对上，仍用泛图）、<strong>剧情地</strong>（历史都城、神话地名、虚构古镇等故事设定，不按实景核对）、<strong>未标</strong>（线索待补）。坐标是地点中心点，非拍摄机位；剧情地只代表故事发生地，不冒充实拍。</p>
+    <h3>来源与版权</h3>
+    <p>剧照优先用 anitabi 同一点位截图；没有点位截图时用作品公开剧照并标注“作品剧照”，anitabi 图加载失败会自动回退备用剧照。实景来自公开图片检索，保留平台水印，来源站点与原页链接写在每张详情卡底部。anitabi 点位与截图由用户贡献，按 CC BY-NC-SA 4.0 署名共享。所有图片版权归原作者，仅作个人非商业巡礼参考；如有侵权请在来源页留言或联系作者，<strong>侵权速删</strong>。</p>
+    <h3>分层说明</h3>
+    <p><strong>anitabi 补录层：</strong>从 anitabi 中国境内点位按动画电影 / 剧集 / WEB 动画 / 漫画 / 特摄范围补录，同一机位 50 米内已合并，单独标为“anitabi 原始点位”。<strong>平台补录：</strong>来自微博、澎湃新闻实地探访、携程 / 小红书打卡等线索，标为“平台线索 · 待核”，不与原核实层混同。主题乐园、公司总部、创作中心不作为取景地收录；查不到可靠实景的作品不硬凑坐标。</p>
+    <p class="small">更新日志：早期从 anitabi 开放 API 补齐点位动画截图，按同名地点补建筑 / 街区对照；陆续替换《我是江小白》《昨日青空》《肆式青春》《一人之下》《铠甲勇士》系列等片内截图与官方对照。已清理 50 个“anitabi 点位 xxxx”技术占位与 5 个同作品同地点重复条。本轮按口径重新分流：建筑 / 文物 / 壁画 / 地名 / 采风等原型参考归入“原型”，剧情设定单独标“剧情地”，真实取景地保留待核。截至本轮：已核 458 组（同机位 359、同建筑 26、同街区 12、原型 49、官方对照 12），待核 185 组，剧情地 85 组，未标 31 组。最后更新：2026-11-29。</p>
   </div>
 </div>
 
@@ -444,7 +464,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E7%BF%A0%E5%B1%8F%E5%B1%B1%E5%93%AA%E5%90%92%E8%A1%8C%E5%AE%AB%20%E5%AE%9C%E5%AE%BE%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "宜宾哪吒行宫:探秘神话传说 哪吒行宫,位于翠屏山主峰,承载着一段深厚",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -469,7 +489,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E6%B1%89%E4%B8%AD%E5%A4%A9%E5%B8%88%E5%A0%82%20%E6%B1%89%E4%B8%AD%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · www.bilibili.com",
         "realTitle": "孤山之巅,陕西汉中天师堂",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -494,7 +514,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E4%B8%89%E6%98%9F%E5%A0%86%E5%8D%9A%E7%89%A9%E9%A6%86%20%E5%B9%BF%E6%B1%89%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "上午:从成都出发,直奔广汉的三星堆博物馆.",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -519,7 +539,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E6%B2%B3%E5%8C%97%E5%8D%9A%E7%89%A9%E9%99%A2%20%E7%9F%B3%E5%AE%B6%E5%BA%84%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "石家庄必冲!河北博物馆国宝震撼之旅",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -544,7 +564,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E6%AE%B7%E5%A2%9F%E5%8D%9A%E7%89%A9%E9%A6%86%20%E5%AE%89%E9%98%B3%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · baijiahao.baidu.com",
         "realTitle": "殷墟博物馆开放时间",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -569,7 +589,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E7%94%98%E8%82%83%E7%9C%81%E5%8D%9A%E7%89%A9%E9%A6%86%20%E5%85%B0%E5%B7%9E%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · www.douyin.com",
         "realTitle": "甘肃省博物馆#兰州旅行#漫生活 #文物之美 - 抖音",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       }
     ],
@@ -656,7 +676,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E8%97%BB%E6%BA%AA%20%C2%B7%20%E6%B5%81%E7%9F%B3%E6%9D%91%20%E8%8B%8D%E5%8D%97%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · baijiahao.baidu.com",
         "realTitle": "苍南藻溪‖流石山下,秋风醉人,这里藏着人间好时节",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -680,7 +700,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E8%97%BB%E6%BA%AA%20%C2%B7%20%E6%B4%9E%E6%A1%A5%20%E8%8B%8D%E5%8D%97%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · baijiahao.baidu.com",
         "realTitle": "苍南藻溪‖探访坑内受阻,却意外闯入\"苍南的后花园\"——藻溪半日游",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -845,7 +865,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E5%AE%98%E6%B8%A1%E5%8F%A4%E6%88%98%E5%9C%BA%20%E4%B8%AD%E7%89%9F%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · news.sohu.com",
         "realTitle": "行•走进河南省郑州市中牟县•官渡之战遗址_历史_寺院_古战场",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       }
     ],
@@ -1150,7 +1170,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E6%A6%86%E6%9E%97%E7%AA%9F%E7%AC%AC25%E7%AA%9F%20%E7%93%9C%E5%B7%9E%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "瓜州榆林窟探秘:西夏壁画与小猫的奇遇记",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -1293,7 +1313,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E9%9B%B7%E5%B3%B0%E5%A1%94%20%E6%9D%AD%E5%B7%9E%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "西湖雷峰塔:历史与传说的交汇点 🏯",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -1486,7 +1506,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E9%A3%9E%E9%B8%BF%E9%A6%86%20%E4%BD%9B%E5%B1%B1%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "文游天下(1051) 佛山黄飞鸿纪念馆 文/石岩磊       有关黄飞鸿的小说",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -1573,7 +1593,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E6%B0%B8%E4%B9%90%E5%AE%AB%20%E8%8A%AE%E5%9F%8E%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "探秘芮城县的永乐宫:元代道观的魅力",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -1598,7 +1618,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E6%82%AC%E7%A9%BA%E5%AF%BA%20%E6%B5%91%E6%BA%90%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · baijiahao.baidu.com",
         "realTitle": "山西浑源,一座寺庙踩着高跷爬上了山,恒山悬空寺笔记",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -1788,7 +1808,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E6%BD%BC%E5%85%B3%20%E6%BD%BC%E5%85%B3%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "潼关古城游记:冬日里的历史与风景",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -1838,7 +1858,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E5%94%90%E9%95%BF%E5%AE%89%E5%9F%8E%20%C2%B7%20%E5%A4%A7%E6%98%8E%E5%AE%AB%20%E8%A5%BF%E5%AE%89%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "到达西安后,我从火车站北边出了大明宫,南边则是西安城墙.",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -1864,7 +1884,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E6%89%AC%E5%B7%9E%20%C2%B7%20%E7%98%A6%E8%A5%BF%E6%B9%96%20%E6%89%AC%E5%B7%9E%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "🌸 扬州瘦西湖:精致园林的典范 🌿",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -1890,7 +1910,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E6%9C%B1%E9%9B%80%E9%97%A8%20%C2%B7%20%E6%9C%B1%E9%9B%80%E5%A4%A7%E8%A1%97%20%E8%A5%BF%E5%AE%89%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · history.sohu.com",
         "realTitle": "朱雀大街经西安考证,宽127米引争议:唐朝为何要修建这么宽的路?",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -1916,7 +1936,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E5%A4%A7%E5%94%90%E8%A5%BF%E5%B8%82%20%E8%A5%BF%E5%AE%89%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "西安大唐西市:印度街与丝绸之路的奇妙体验",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -1942,7 +1962,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E4%B9%BE%E9%99%B5%20%E5%92%B8%E9%98%B3%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · baike.baidu.com",
         "realTitle": "咸阳市乾陵景区",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       }
     ],
@@ -3832,7 +3852,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E5%A6%82%E5%8D%87%E6%A5%BC%20%E6%B0%B8%E5%AE%9A%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mungfali.com",
         "realTitle": "福建永定客家土楼如升楼的内部景观高清摄影大图-千库网",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -3856,7 +3876,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E7%8E%AF%E6%9E%81%E6%A5%BC%20%E6%B0%B8%E5%AE%9A%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · www.hellorf.com",
         "realTitle": "福建省龙岩市永定区湖坑镇南中村下雨天的环极楼建筑景观_站酷海洛",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -3880,7 +3900,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E9%9B%86%E5%BA%86%E6%A5%BC%20%E6%B0%B8%E5%AE%9A%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · baijiahao.baidu.com",
         "realTitle": "永定土楼的秘境探寻:集庆楼的独特魅力与真实体验",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -3929,7 +3949,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E6%80%80%E8%BF%9C%E6%A5%BC%20%E5%8D%97%E9%9D%96%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "福建南靖土楼探秘:云水谣的怀远楼",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -3953,7 +3973,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E8%A3%95%E6%98%8C%E6%A5%BC%20%E5%8D%97%E9%9D%96%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "南靖土楼:裕昌楼探秘 🏯",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -4710,7 +4730,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E5%8D%97%E5%9B%AD%E9%85%92%E5%AE%B6%20%E5%B9%BF%E5%B7%9E%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "广州南园酒家:百年老店的美味与美景",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -4900,7 +4920,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E5%A4%96%E6%BB%A9%20%E4%B8%8A%E6%B5%B7%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · www.zhihu.com",
         "realTitle": "沧海一声笑 的想法: 上海外滩 | 做了那么多年上海人,第一次拍到那么",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -4926,7 +4946,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E5%8D%97%E4%BA%AC%E8%B7%AF%20%E4%B8%8A%E6%B5%B7%20%E9%A3%8E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "上海南京路步行街:繁华与历史的交汇点",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -4952,7 +4972,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E8%B1%AB%E5%9B%AD%20%E4%B8%8A%E6%B5%B7%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "上海黄浦江畔的豫园,远非一座寻常园林,脚下青石板铺就的几何折线正与",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -4978,7 +4998,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E9%99%86%E5%AE%B6%E5%98%B4%20%E4%B8%8A%E6%B5%B7%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "陆家嘴夜景:霓虹下的璀璨画卷 陆家嘴,这座上海的金融心脏,在夜幕的",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -5004,7 +5024,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E6%96%B0%E5%A4%A9%E5%9C%B0%20%E4%B8%8A%E6%B5%B7%20%E9%A3%8E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "上海新天地:穿越时空的历史之旅 🏛️",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       }
     ],
@@ -5559,7 +5579,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E9%BE%99%E6%B8%B8%E5%8E%BF%20%E8%A1%A2%E5%B7%9E%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "暑假只剩尾巴,发现宝藏衢州龙游县!",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -7651,7 +7671,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E4%B8%9C%E6%96%B9%E6%98%8E%E7%8F%A0%20%C2%B7%20%E5%89%A7%E6%83%85%E8%AE%BE%E5%AE%9A%20%E4%B8%8A%E6%B5%B7%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "上海夜景:东方明珠璀璨✨",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -7664,7 +7684,7 @@ const WORKS = [
         "basis": "剧情设定",
         "note": "暗剑迪玛伽降临 Shanghai，赛罗在陆家嘴附近将其击杀。",
         "source": "https://m.baike.com/wiki/%E8%89%BE%E5%85%8B%E6%96%AF%E5%A5%A5%E7%89%B9%E6%9B%BC%E5%89%A7%E5%9C%BA%E7%89%88%E6%9D%A5%E5%BA%83!%E6%88%91%E5%80%91%E7%9A%84%E5%A5%A5%E6%89%8B%E7%89%8C/7106347125000787207",
-        "story": false,
+        "story": true,
         "still": "https://img1.baidu.com/it/u=1618634201,2280534321&fm=253&fmt=auto&app=138&f=JPEG?w=890&h=500",
         "stillKind": "work",
         "stillSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E8%89%BE%E5%85%8B%E6%96%AF%E5%A5%A5%E7%89%B9%E6%9B%BC%E5%89%A7%E5%9C%BA%E7%89%88%EF%BC%9A%E6%9D%A5%E4%BA%86%EF%BC%81%E6%88%91%E4%BB%AC%E7%9A%84%E5%A5%A5%E7%89%B9%E6%9B%BC%20%E5%8A%A8%E7%94%BB%20%E5%89%A7%E7%85%A7",
@@ -7677,7 +7697,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E9%99%86%E5%AE%B6%E5%98%B4%20%E4%B8%8A%E6%B5%B7%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "陆家嘴夜景:霓虹下的璀璨画卷 陆家嘴,这座上海的金融心脏,在夜幕的",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -7690,7 +7710,7 @@ const WORKS = [
         "basis": "剧情设定",
         "note": "上海段落中的城市天际线与江岸。",
         "source": "https://m.baike.com/wiki/%E8%89%BE%E5%85%8B%E6%96%AF%E5%A5%A5%E7%89%BE%E6%9B%BC%E5%89%A7%E5%9C%BA%E7%89%88%E6%9D%A5%E5%BA%83!%E6%88%91%E5%80%91%E7%9A%84%E5%A5%A5%E6%89%8B%E7%89%8C/7106347125000787207",
-        "story": false,
+        "story": true,
         "still": "https://img1.baidu.com/it/u=1618634201,2280534321&fm=253&fmt=auto&app=138&f=JPEG?w=890&h=500",
         "stillKind": "work",
         "stillSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E8%89%BE%E5%85%8B%E6%96%AF%E5%A5%A5%E7%89%B9%E6%9B%BC%E5%89%A7%E5%9C%BA%E7%89%88%EF%BC%9A%E6%9D%A5%E4%BA%86%EF%BC%81%E6%88%91%E4%BB%AC%E7%9A%84%E5%A5%A5%E7%89%B9%E6%9B%BC%20%E5%8A%A8%E7%94%BB%20%E5%89%A7%E7%85%A7",
@@ -7703,7 +7723,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E5%A4%96%E6%BB%A9%20%E4%B8%8A%E6%B5%B7%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · www.zhihu.com",
         "realTitle": "沧海一声笑 的想法: 上海外滩 | 做了那么多年上海人,第一次拍到那么",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       }
     ],
@@ -7742,7 +7762,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E6%98%86%E4%BB%91%E5%B1%B1%E5%8F%A3%20%C2%B7%20%E5%89%A7%E6%83%85%E8%AE%BE%E5%AE%9A%20%E6%A0%BC%E5%B0%94%E6%9C%A8%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "格尔木昆仑山口玉珠峰一日游体验分享 🏔️",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -7767,7 +7787,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E4%B8%87%E9%87%8C%E9%95%BF%E5%9F%8E%20%C2%B7%20%E5%89%A7%E6%83%85%E8%AE%BE%E5%AE%9A%20%E5%8C%97%E4%BA%AC%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "🏞️明长城四季风光大赏🌄",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -7861,7 +7881,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E8%8A%B1%E6%9E%9C%E5%B1%B1%20%E8%BF%9E%E4%BA%91%E6%B8%AF%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · baike.baidu.com",
         "realTitle": "连云港市花果山景区",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -7887,7 +7907,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E6%B0%B4%E5%B8%98%E6%B4%9E%20%E8%BF%9E%E4%BA%91%E6%B8%AF%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · zhuanlan.zhihu.com",
         "realTitle": "连云港市花果山水帘洞",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -7913,7 +7933,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E4%B8%9C%E6%B5%B7%E9%BE%99%E5%AE%AB%20%E8%BF%9E%E4%BA%91%E6%B8%AF%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "🌊隐世秘境!东海龙宫的奇幻之旅",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       }
     ],
@@ -8549,7 +8569,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E5%A4%8D%E5%85%B4%E9%AB%98%E7%BA%A7%E4%B8%AD%E5%AD%A6%20%E4%B8%8A%E6%B5%B7%20%E9%A3%8E%E6%99%AF",
         "realCredit": "百度图片 · baijiahao.baidu.com",
         "realTitle": "上海复兴高级中学:现代化教育的先锋与成就",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -8574,7 +8594,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E4%B8%8A%E6%B5%B7%E5%A4%A7%E5%89%A7%E9%99%A2%20%E4%B8%8A%E6%B5%B7%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · www.thepaper.cn",
         "realTitle": "上海市区再添文化新地标,《苏堤春晓》为大上海剧场正式启幕",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       }
     ],
@@ -8613,7 +8633,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E6%B6%82%E5%B1%B1%20%E7%BB%8D%E5%85%B4%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "绍兴地处江南水乡,水系发达,小桥流水人家,石板路,乌篷船,无一不透露",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -8714,7 +8734,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E8%A5%BF%E6%B9%96%E6%96%AD%E6%A1%A5%20%E6%9D%AD%E5%B7%9E%20%E9%A3%8E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "杭州|西湖断桥",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -8739,7 +8759,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E9%9B%B7%E5%B3%B0%E5%A1%94%20%E6%9D%AD%E5%B7%9E%20%E9%A3%8E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "西湖雷峰塔:历史与传说的交汇点 🏯",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       }
     ],
@@ -8778,7 +8798,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E9%9B%B7%E5%B3%B0%E5%A1%94%20%E6%9D%AD%E5%B7%9E%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "西湖雷峰塔:历史与传说的交汇点 🏯",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -8803,7 +8823,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E8%A5%BF%E6%B9%96%20%E6%9D%AD%E5%B7%9E%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "杭州西湖:江南明珠的四季风情",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       }
     ],
@@ -8842,7 +8862,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E7%99%BE%E4%B9%90%E9%97%A8%20%E4%B8%8A%E6%B5%B7%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "百乐门:旧上海的繁华与浪漫",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -8906,7 +8926,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E5%8D%8E%E5%B1%B1%20%E6%B8%AD%E5%8D%97%20%E9%A3%8E%E6%99%AF",
         "realCredit": "百度图片 · baijiahao.baidu.com",
         "realTitle": "少华山\"焕新\"与渭南文旅的\"破圈\"进行时",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -8931,7 +8951,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E8%93%AC%E8%8E%B1%E9%98%81%20%E7%83%9F%E5%8F%B0%20%E9%A3%8E%E6%99%AF",
         "realCredit": "百度图片 · baijiahao.baidu.com",
         "realTitle": "烟台蓬莱阁深度旅游攻略:寻仙访古,邂逅人间仙境",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       }
     ],
@@ -9017,7 +9037,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E6%82%AC%E7%A9%BA%E5%AF%BA%20%E5%A4%A7%E5%90%8C%20%E9%A3%8E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "山西大同悬空寺:1500年悬崖奇观",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -9042,7 +9062,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E8%8A%B1%E6%9E%9C%E5%B1%B1%20%E8%BF%9E%E4%BA%91%E6%B8%AF%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · baike.baidu.com",
         "realTitle": "连云港市花果山景区",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -9067,7 +9087,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E6%B0%B4%E5%B8%98%E6%B4%9E%20%E8%BF%9E%E4%BA%91%E6%B8%AF%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · zhuanlan.zhihu.com",
         "realTitle": "连云港市花果山水帘洞",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -9331,7 +9351,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E5%9C%B0%E8%B4%A8%E5%AE%AB%20%E9%95%BF%E6%98%A5%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · www.bilibili.com",
         "realTitle": "长春地质宫,一座未完工的皇宫. #长春 #历史建筑",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -9527,7 +9547,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E9%A3%9E%E9%B8%BF%E9%A6%86%20%E4%BD%9B%E5%B1%B1%20%E9%A3%8E%E6%99%AF",
         "realCredit": "百度图片 · baijiahao.baidu.com",
         "realTitle": "广佛同城15年:每天20万人\"双城记\",你的边界还在吗?",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -9825,7 +9845,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E5%89%91%E9%97%A8%E5%85%B3%20%E5%B9%BF%E5%85%83%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "剑门关风景区:剑门关是中国古代著名的关隘之一,有\"天下雄关\"之称.",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -9851,7 +9871,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E9%95%BF%E5%AE%89%20%E8%A5%BF%E5%AE%89%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "值得收藏  西安,作为中国四大古都之一,承载着悠久的历史与深厚的文化",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -9877,7 +9897,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E6%B4%9B%E9%98%B3%20%E6%B4%9B%E9%98%B3%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "洛阳:古都的辉煌与现代的风采 🌸",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       }
     ],
@@ -9917,7 +9937,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E8%8B%8F%E5%B7%9E%20%C2%B7%20%E5%A7%91%E8%8B%8F%20%E8%8B%8F%E5%B7%9E%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · news.sohu.com",
         "realTitle": "江苏苏州:水清岸绿风光好",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -9943,7 +9963,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E6%9D%AD%E5%B7%9E%20%C2%B7%20%E6%B1%9F%E5%8D%97%E6%B0%B4%E4%B9%A1%20%E6%9D%AD%E5%B7%9E%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "杭州西湖:江南园林的宁静与历史韵味",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       }
     ],
@@ -10049,7 +10069,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E5%92%B8%E9%98%B3%20%E5%92%B8%E9%98%B3%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "咸阳:古都的辉煌与传说",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -10075,7 +10095,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E5%87%BD%E8%B0%B7%E5%85%B3%20%E7%81%B5%E5%AE%9D%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · quanmin.baidu.com",
         "realTitle": "三门峡市灵宝市王垛村的秦函谷关(重建)",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -10101,7 +10121,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E9%95%BF%E5%9F%8E%20%E5%8C%97%E4%BA%AC%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · www.sohu.com",
         "realTitle": "北京五日游最佳方案和费用:如何规划故宫,长城精华行程不踩雷?",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       }
     ],
@@ -10141,7 +10161,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E4%B9%9D%E9%BE%99%E5%9F%8E%20%E9%A6%99%E6%B8%AF%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "香港九龙文化区:文青的绝佳去处",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -10167,7 +10187,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E7%BB%B4%E5%A4%9A%E5%88%A9%E4%BA%9A%E6%B8%AF%20%E9%A6%99%E6%B8%AF%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "维多利亚港:香港的璀璨明珠",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       }
     ],
@@ -10409,7 +10429,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E8%8E%AB%E9%AB%98%E7%AA%9F%20%E6%95%A6%E7%85%8C%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · www.klook.cn",
         "realTitle": "敦煌出发 莫高窟 鸣沙山月牙泉一日游 可自选观看《又见敦煌》演出",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -10459,7 +10479,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E8%8E%AB%E9%AB%98%E7%AA%9F%E7%AC%AC257%E7%AA%9F%20%E6%95%A6%E7%85%8C%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · www.dunhuangcaves.org",
         "realTitle": "莫高窟第257窟-敦煌研究院",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       }
     ],
@@ -11411,7 +11431,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E8%8A%B1%E6%9E%9C%E5%B1%B1%20%E8%BF%9E%E4%BA%91%E6%B8%AF%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · baike.baidu.com",
         "realTitle": "连云港市花果山景区",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -11437,7 +11457,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E6%B0%B4%E5%B8%98%E6%B4%9E%20%E8%BF%9E%E4%BA%91%E6%B8%AF%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · zhuanlan.zhihu.com",
         "realTitle": "连云港市花果山水帘洞",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -11463,7 +11483,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E7%81%AB%E7%84%B0%E5%B1%B1%20%E5%90%90%E9%B2%81%E7%95%AA%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "西游记火焰山取景地:吐鲁番的绝热考验",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -11489,7 +11509,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E9%80%9A%E5%A4%A9%E6%B2%B3%20%E7%8E%89%E6%A0%91%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · finance.sina.com.cn",
         "realTitle": "玉树通天河畔风景.本报记者 陆广涛 摄",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -11515,7 +11535,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E8%A5%BF%E6%A2%81%E5%A5%B3%E5%9B%BD%20%E5%BA%93%E8%BD%A6%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "西域秘境·库车✨鸠摩罗什女儿国",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -11541,7 +11561,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E9%AB%98%E8%80%81%E5%BA%84%20%E6%AD%A6%E7%A9%B4%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · roll.sohu.com",
         "realTitle": "云南真有个\"高老庄\",全村供奉猪八戒,专家:西游记按他们编的",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -11567,7 +11587,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E6%B5%81%E6%B2%99%E6%B2%B3%20%E5%BC%A0%E6%8E%96%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "📍地址:甘肃省张掖市临泽县城东南(导航直接搜\"流沙河景区\") ⏰",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -11593,7 +11613,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E9%9B%B7%E9%9F%B3%E5%AF%BA%20%E6%AD%A6%E7%A9%B4%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "🏯 雷音寺:千年佛法圣地 🙏",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       }
     ],
@@ -11633,7 +11653,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E8%8A%B1%E6%9E%9C%E5%B1%B1%20%E8%BF%9E%E4%BA%91%E6%B8%AF%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · baike.baidu.com",
         "realTitle": "连云港市花果山景区",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -11659,7 +11679,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E6%B0%B4%E5%B8%98%E6%B4%9E%20%E8%BF%9E%E4%BA%91%E6%B8%AF%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · zhuanlan.zhihu.com",
         "realTitle": "连云港市花果山水帘洞",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -11685,7 +11705,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E5%82%B2%E6%9D%A5%E5%9B%BD%20%E8%BF%9E%E4%BA%91%E6%B8%AF%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · www.douyin.com",
         "realTitle": "怪石海滩-连岛-连云港.连云港:东胜神州的傲来国,就是今日的 - 抖音",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -11711,7 +11731,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E4%BA%94%E8%A1%8C%E5%B1%B1%20%E6%99%8B%E5%9F%8E%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "晋城市五行山|五色奇幻秘境一日游",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -11737,7 +11757,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E7%81%AB%E7%84%B0%E5%B1%B1%20%E5%90%90%E9%B2%81%E7%95%AA%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "西游记火焰山取景地:吐鲁番的绝热考验",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -11763,7 +11783,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E4%B8%9C%E6%B5%B7%E9%BE%99%E5%AE%AB%20%E8%BF%9E%E4%BA%91%E6%B8%AF%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "🌊隐世秘境!东海龙宫的奇幻之旅",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       }
     ],
@@ -11803,7 +11823,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E8%B5%A4%E6%B2%99%E9%95%87%20%E7%93%9C%E5%B7%9E%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "🏰 瓜州锁阳城:唐代的军事堡垒 🏰",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -11829,7 +11849,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E7%8E%89%E9%97%A8%E5%85%B3%20%E6%95%A6%E7%85%8C%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · baijiahao.baidu.com",
         "realTitle": "酒泉,探访玉门古关,风沙掠过旧日边塞疆土",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -11855,7 +11875,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E6%95%A6%E7%85%8C%20%E6%95%A6%E7%85%8C%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "探索敦煌:这座古城有多美?",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -11881,7 +11901,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E9%BE%9F%E5%85%B9%20%E5%BA%93%E8%BD%A6%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "独库公路终点库车:4元畅游龟兹老城",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -11907,7 +11927,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E9%95%BF%E5%AE%89%20%E8%A5%BF%E5%AE%89%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "值得收藏  西安,作为中国四大古都之一,承载着悠久的历史与深厚的文化",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       }
     ],
@@ -11947,7 +11967,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E9%95%BF%E5%AE%89%20%E8%A5%BF%E5%AE%89%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "值得收藏  西安,作为中国四大古都之一,承载着悠久的历史与深厚的文化",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -11973,7 +11993,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E5%B9%BD%E5%B7%9E%20%E5%8C%97%E4%BA%AC%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · tuchong.com",
         "realTitle": "北京门头沟幽州大峡谷",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -11999,7 +12019,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E6%9C%94%E5%B7%9E%20%E6%9C%94%E5%B7%9E%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "🔥特种兵挑战12小时玩转朔州老城!",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -12025,7 +12045,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E5%86%85%E8%92%99%E5%8F%A4%20%E8%8D%89%E5%8E%9F%20%E9%A3%8E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "内蒙古三日游:驰骋草原,领略北国风光",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -12051,7 +12071,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E5%9B%9E%E7%BA%A5%20%E5%8C%85%E5%A4%B4%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · baijiahao.baidu.com",
         "realTitle": "市中心留万亩草原?包头赛汗塔拉为何敢\"不建\"",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       }
     ],
@@ -12091,7 +12111,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E5%8C%97%E4%BA%AC%E5%A4%A7%E8%A7%82%E5%9B%AD%20%E5%8C%97%E4%BA%AC%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "大观园内风光依旧在 荣宁府里物是人已非",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -12117,7 +12137,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E6%81%AD%E7%8E%8B%E5%BA%9C%20%E5%8C%97%E4%BA%AC%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "北京恭王府:穿越清史的治愈之旅!",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -12143,7 +12163,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E6%8B%99%E6%94%BF%E5%9B%AD%20%E8%8B%8F%E5%B7%9E%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "拙政园:苏州的瑰宝,世界的遗产 🌳",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -12169,7 +12189,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E7%98%A6%E8%A5%BF%E6%B9%96%20%E6%89%AC%E5%B7%9E%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "🌸 扬州瘦西湖:精致园林的典范 🌿",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -12195,7 +12215,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E6%B1%9F%E5%AE%81%E7%BB%87%E9%80%A0%E5%BA%9C%20%E5%8D%97%E4%BA%AC%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "探秘江宁织造府:红楼梦与大行宫的渊源",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -12221,7 +12241,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E6%9B%B9%E9%9B%AA%E8%8A%B9%E7%BA%AA%E5%BF%B5%E9%A6%86%20%C2%B7%20%E9%A6%99%E5%B1%B1%20%E5%8C%97%E4%BA%AC%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "曹雪芹纪念馆:红楼梦的深深情结",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       }
     ],
@@ -12261,7 +12281,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E6%A2%81%E5%B1%B1%20%E6%B5%8E%E5%AE%81%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "🌊济宁必打卡!水泊梁山全攻略",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -12287,7 +12307,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E4%B8%9C%E5%B9%B3%E6%B9%96%20%E6%B3%B0%E5%AE%89%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · baijiahao.baidu.com",
         "realTitle": "东平湖:探寻水浒遗韵,沉醉湖光山色的梦幻之旅",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -12313,7 +12333,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E5%BC%80%E5%B0%81%20%E5%BC%80%E5%B0%81%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "洛阳和开封中间夹着郑州,得以让",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -12339,7 +12359,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E5%A4%A7%E5%90%8D%E5%BA%9C%20%E5%A4%A7%E5%90%8D%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "💒大名府的古城墙与天主教堂💒 🌸清明小长假,我踏上了前往大名",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -12365,7 +12385,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E6%B2%A7%E5%B7%9E%20%E6%B2%A7%E5%B7%9E%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "沧州必打卡景点:南川老街与清风楼",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -12391,7 +12411,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E6%9D%AD%E5%B7%9E%20%E6%9D%AD%E5%B7%9E%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · www.cztv.com",
         "realTitle": "\"世界市长对话·杭州\"暨第九届杭州国际友城市长论坛将于9月25日举办",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       }
     ],
@@ -12431,7 +12451,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E8%AE%B8%E6%98%8C%20%C2%B7%20%E8%AE%B8%E9%83%BD%20%E8%AE%B8%E6%98%8C%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · baijiahao.baidu.com",
         "realTitle": "许昌:宜居之城,探索多彩生活",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -12457,7 +12477,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E5%AE%98%E6%B8%A1%20%E4%B8%AD%E7%89%9F%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "中牟县官渡古寺:宁静与历史的交汇点",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -12483,7 +12503,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E8%B5%A4%E5%A3%81%20%E8%B5%A4%E5%A3%81%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "赤壁2025初雪预测!这份冬日浪漫请收好",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -12509,7 +12529,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E9%95%BF%E5%9D%82%E5%9D%A1%20%E5%BD%93%E9%98%B3%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · baijiahao.baidu.com",
         "realTitle": "当阳长坂坡:从三国古战场到关陵千年香火",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -12535,7 +12555,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E4%BA%94%E4%B8%88%E5%8E%9F%20%E5%B2%90%E5%B1%B1%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "千年古庙探秘|岐山五丈原的三国情结",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -12561,7 +12581,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E7%99%BD%E5%B8%9D%E5%9F%8E%20%E5%A5%89%E8%8A%82%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "来山城过春天#  白帝城,位于重庆市奉节县瞿塘峡口的长江北岸,是易",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -12587,7 +12607,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E8%A1%97%E4%BA%AD%20%E7%A7%A6%E5%AE%89%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · www.sohu.com",
         "realTitle": "马谡丢的古街亭在这里?没看到什么遗迹,却感受到女娲娘娘的伟大",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -12613,7 +12633,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E9%93%9C%E9%9B%80%E5%8F%B0%20%E4%B8%B4%E6%BC%B3%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · baijiahao.baidu.com",
         "realTitle": "临漳铜雀三台,邯郸忆曹魏,建安文化浓",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       }
     ],
@@ -12728,7 +12748,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E6%B1%89%E4%B8%AD%20%E6%B1%89%E4%B8%AD%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "汉中之旅:湿地与大桥的完美邂逅",
-        "imageMatch": "待核",
+        "imageMatch": null,
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       }
     ],
@@ -12938,7 +12958,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E9%BE%99%E7%BF%94%E6%A1%A5%20%C2%B7%20%E5%98%89%E4%B8%96%E7%BD%91%E5%92%96%20%E6%9D%AD%E5%B7%9E%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · m.dianping.com",
         "realTitle": "这家网咖环境真的不错,服务也很周到,一进",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -22109,7 +22129,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E5%B9%BF%E5%B7%9E%E5%A1%94%20%E5%B9%BF%E5%B7%9E%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · baijiahao.baidu.com",
         "realTitle": "广州塔",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -22135,7 +22155,7 @@ const WORKS = [
         "realSrc": "https://www.vcg.com/creative/1336349942.html",
         "realCredit": "视觉中国 VCG",
         "realTitle": "广州琶洲国际会展中心",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -22161,7 +22181,7 @@ const WORKS = [
         "realSrc": "http://m.toutiao.com/group/6401312121174982914/",
         "realCredit": "今日头条 · 广州特色街",
         "realTitle": "逢源路西关民居",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       }
     ]
@@ -22276,7 +22296,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E7%A3%81%E5%99%A8%E5%8F%A3%20%E9%87%8D%E5%BA%86%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "周末逛磁器口,是重庆人独有的年味仪式感,石板路,古街巷,红灯笼高挂",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -22302,7 +22322,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E5%8D%83%E5%8E%AE%E9%97%A8%E5%A4%A7%E6%A1%A5%20%E9%87%8D%E5%BA%86%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · news.sohu.com",
         "realTitle": "这个城市更新项目太\"重庆\"了_千厮门_大桥_嘉滨路",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -22328,7 +22348,7 @@ const WORKS = [
         "realSrc": "https://image.baidu.com/search/index?tn=baiduimage&word=%E9%95%BF%E6%B1%9F%E7%B4%A2%E9%81%93%20%E9%87%8D%E5%BA%86%20%E5%AE%9E%E6%99%AF",
         "realCredit": "百度图片 · mbd.baidu.com",
         "realTitle": "重庆长江索道",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -22354,7 +22374,7 @@ const WORKS = [
         "realSrc": "https://ecywang.com/pic/%E9%87%8D%E5%BA%86%E9%95%BF%E6%B1%9F%E5%9B%BD%E9%99%85%E7%85%A7%E7%89%87%E9%AB%98%E6%B8%85/",
         "realCredit": "网友打卡 · 长江国际",
         "realTitle": "长江国际双塔",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       },
       {
@@ -22380,7 +22400,7 @@ const WORKS = [
         "realSrc": "https://www.vcg.com/creative-image/zhongqinghechuandiaoyucheng/",
         "realCredit": "视觉中国 VCG",
         "realTitle": "合川钓鱼城城门",
-        "imageMatch": "待核",
+        "imageMatch": "原型",
         "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。"
       }
     ],
@@ -23323,7 +23343,7 @@ const WORKS = [
         "province": "河南",
         "lat": 34.797,
         "lng": 114.307,
-        "story": false,
+        "story": true,
         "basis": "剧情地 / 建筑原型",
         "note": "《中华小子》第23集《影魄传奇》等开封段落出现开封城楼与城内园林；开封府城是片中重要场景。",
         "source": "https://m.thepaper.cn/newsDetail_forward_14824125",
@@ -23359,7 +23379,7 @@ const WORKS = [
         "province": "上海",
         "lat": 31.1855,
         "lng": 121.49,
-        "story": false,
+        "story": true,
         "basis": "剧情地 / 建筑原型",
         "note": "《海宝来了》以彩虹城对应上海，剧中出现上海城市地标与世博园“一轴四馆”等场馆；每集片尾还设“世博小贴士”介绍场馆。",
         "source": "https://cj.sina.cn/article/norm_detail?url=https%3A%2F%2Ffinance.sina.cn%2Fsa%2F2009-09-04%2Fdetail-ikkntiam4493084.d.html",
@@ -23395,7 +23415,7 @@ const WORKS = [
         "province": "上海",
         "lat": 31.245,
         "lng": 121.489,
-        "story": false,
+        "story": true,
         "basis": "剧情地",
         "note": "《三毛流浪记》开场写三毛在黄浦江边桥头流浪、下水救人；旧上海桥头与江岸是核心场景。",
         "source": "https://www.iqiyi.com/a_19rrhbkfmp.html",
@@ -23769,7 +23789,8 @@ const PAIR_EXACT = new Set(['同机位','同建筑','同街区','原型','官方
 function pairPass(s){
   if(state.pairFilter==='exact') return PAIR_EXACT.has(s.imageMatch);
   if(state.pairFilter==='pending') return s.imageMatch==='待核';
-  if(state.pairFilter==='unmarked') return !s.imageMatch;
+  if(state.pairFilter==='story') return !!s.story;
+  if(state.pairFilter==='unmarked') return !s.imageMatch && !s.story;
   return true;
 }
 function shotOf(s){ if(s.still) return s.still; if(s.stillBackup) return s.stillBackup; if(s.shot) return s.shot; const p=s.pair&&PAIRS[s.pair]; return p&&IMG[p.imgs[0]]||null; }
@@ -23780,10 +23801,11 @@ el('statWorks').textContent = WORKS.length;
 el('statSpots').textContent = SPOTS.length;
 el('statProv').textContent = provinces.length;
 el('statPairs').textContent = SPOTS.filter(s=>s.still&&s.real).length;
-const pairCounts = {exact:0, pending:0, unmarked:0};
-SPOTS.forEach(s=>{ if(PAIR_EXACT.has(s.imageMatch)) pairCounts.exact++; else if(s.imageMatch==='待核') pairCounts.pending++; else pairCounts.unmarked++; });
+const pairCounts = {exact:0, pending:0, story:0, unmarked:0};
+SPOTS.forEach(s=>{ if(s.story) pairCounts.story++; else if(PAIR_EXACT.has(s.imageMatch)) pairCounts.exact++; else if(s.imageMatch==='待核') pairCounts.pending++; else pairCounts.unmarked++; });
 el('cExact').textContent = pairCounts.exact;
 el('cPending').textContent = pairCounts.pending;
+el('cStory').textContent = pairCounts.story;
 el('cUnmarked').textContent = pairCounts.unmarked;
 
 /* ---------- 地图 ---------- */
@@ -23929,6 +23951,22 @@ function renderList(){
     const t = thumbFor(w);
     const ex = w.spots.filter(s=>PAIR_EXACT.has(s.imageMatch)).length;
     const pd = w.spots.filter(s=>s.imageMatch==='待核').length;
+    const stN = w.spots.filter(s=>s.story).length;
+    const groups = {};
+    spots.forEach(s=>{ const k=s.city||'其他'; (groups[k]=groups[k]||[]).push(s); });
+    const spotRow = s=>{
+      const sm = thumbFor({spots:[s],id:''});
+      const st = state.wish.includes(s.id)?'on':'';
+      return `<div class="spot ${state.selectedSpot===s.id?'sel':''}" data-sid="${s.id}">
+        ${sm?`<img class="thumb" src="${sm}" loading="lazy" alt="">`:`<div class="thumb ph" style="--pc:${w.color}">${s.story?'◇':'·'}</div>`}
+        <div class="sname">${s.name}<em>${s.city}</em></div>
+        <div class="sbasis">${s.basis}</div>
+        <button class="star ${st}" data-star="${s.id}" aria-label="收藏">★</button>
+      </div>`;
+    };
+    const groupHtml = Object.entries(groups).map(([city,arr])=>
+      `<div class="citygroup"><div class="cityg">${city} · ${arr.length}</div>${arr.map(spotRow).join('')}</div>`
+    ).join('');
     return `<div class="work ${isOpen?'open':''}" data-wid="${w.id}">
       <div class="work-head ${state.selectedWork===w.id?'active':''}" data-wid="${w.id}" style="--wc:${w.color}">
         <div class="year"><span class="wd" style="background:${w.color}"></span>${w.yearLabel||w.year}</div>
@@ -23940,19 +23978,10 @@ function renderList(){
             <span class="wregion">${w.region}</span>
           </div>
         </div>
-        <div class="wn">${w.n} 坐标${ex?` · 已核 ${ex}`:''}${pd?` · 待核 ${pd}`:''}${!w.spots.length?' · 待考':''}</div>
+        <div class="wn">${w.n} 坐标${ex?` · 已核 ${ex}`:''}${pd?` · 待核 ${pd}`:''}${stN?` · 剧情地 ${stN}`:''}${!w.spots.length?' · 待考':''}</div>
       </div>
       <div class="spots">
-        ${spots.length? spots.map(s=>{
-          const sm = thumbFor({spots:[s],id:''});
-          const st = state.wish.includes(s.id)?'on':'';
-          return `<div class="spot ${state.selectedSpot===s.id?'sel':''}" data-sid="${s.id}">
-            ${sm?`<img class="thumb" src="${sm}" loading="lazy" alt="">`:`<div class="thumb ph" style="--pc:${w.color}">${s.story?'◇':'·'}</div>`}
-            <div class="sname">${s.name}<em>${s.city}</em></div>
-            <div class="sbasis">${s.basis}</div>
-            <button class="star ${st}" data-star="${s.id}" aria-label="收藏">★</button>
-          </div>`;
-        }).join('') : `<div class="spot-empty">${w.note||'公开资料暂未披露可核实的外景，先收录片单，坐标待补。'}</div>`}
+        ${spots.length? groupHtml : `<div class="spot-empty">${w.note||'公开资料暂未披露可核实的外景，先收录片单，坐标待补。'}</div>`}
       </div>
     </div>`;
   }).join('');
@@ -24022,6 +24051,7 @@ function openDetail(s){
   const w = s.work;
   const st = state.wish.includes(s.id)?'on':'';
   const story = s.story;
+  if(history.replaceState) history.replaceState(null,'', '#spot='+encodeURIComponent(s.id));
   el('detail').innerHTML = `
     <button class="dclose" id="dclose">×</button>
     <div class="dtop">
@@ -24039,6 +24069,7 @@ function openDetail(s){
       <div class="note"><strong>${story?'剧情地':'为什么是这里'}：</strong>${s.note||w.note||'公开资料记录的地点。'}</div>
       <div class="dfoot">
         <a href="${s.source||w.source}" target="_blank" rel="noopener">查看来源 ↗</a>${s.layer==='anitabi'?`<a href="${w.source}" target="_blank" rel="noopener" style="margin-left:12px">anitabi 作品页 ↗</a>`:''}
+        <button id="copyLink" title="复制该点位链接">复制链接</button>
         <button id="wishBtn">${st?'★ 已收藏':'☆ 收藏'}</button>
       </div>
     </div>`;
@@ -24046,11 +24077,21 @@ function openDetail(s){
   el('detail').classList.add('show');
   el('dclose').onclick = closeDetail;
   el('wishBtn').onclick = ()=>{ toggleWish(s.id); openDetail(s); };
+  const copyBtn = el('copyLink');
+  if(copyBtn) copyBtn.onclick = async ()=>{
+    const url = location.href;
+    try{ await navigator.clipboard.writeText(url); toast('链接已复制'); }
+    catch(e){
+      const ta=document.createElement('textarea'); ta.value=url; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); toast('链接已复制'); }catch(_){ toast('复制失败，请手动复制地址栏'); }
+      ta.remove();
+    }
+  };
   if(s.lat&&s.lng) map.flyTo([s.lat,s.lng], Math.max(map.getZoom(),11), {duration:.7});
   renderMarkers(); renderList();
 }
-function closeDetail(){ el('detail').classList.remove('show'); state.selectedSpot=null; renderMarkers(); renderList(); }
-document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeDetail(); el('about').classList.remove('show'); } });
+function closeDetail(){ el('detail').classList.remove('show'); state.selectedSpot=null; if(history.replaceState) history.replaceState(null,'',location.pathname+location.search); renderMarkers(); renderList(); }
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeDetail(); el('about').classList.remove('show'); lb.classList.remove('show'); } });
 
 /* ---------- 收藏 ---------- */
 function toggleWish(id){
@@ -24117,8 +24158,25 @@ function toast(msg){
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),1800);
 }
 
+/* ---------- 灯箱 ---------- */
+const lb=el('lightbox'), lbImg=el('lbImg');
+document.addEventListener('click', e=>{
+  const img=e.target.closest('#detail img');
+  if(img && img.src){ lbImg.src=img.src; lb.classList.add('show'); }
+});
+el('lbClose').onclick=()=>lb.classList.remove('show');
+lb.addEventListener('click', e=>{ if(e.target===lb) lb.classList.remove('show'); });
+
 /* ---------- 启动 ---------- */
 renderList(); renderMarkers();
+function restoreHash(){
+  const m = location.hash.match(/spot=([^&]+)/);
+  if(!m) return;
+  const s = SPOTS.find(x=>x.id===decodeURIComponent(m[1]));
+  if(s){ try{ state.selectedWork = s.work.id; updateWorkHero(); openDetail(s); }catch(e){ console.warn('restoreHash failed', e); } }
+}
+window.addEventListener('load', ()=>setTimeout(restoreHash, 300));
+setTimeout(restoreHash, 600);
 function initialView(){
   map.invalidateSize();
   const arr = visibleSpots();

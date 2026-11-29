@@ -17,14 +17,14 @@
 | 坐标点 | 759 个 |
 | 省区 | 31 个 |
 | 双图条目 | 759 组 |
-| 已核 | **411 组** |
-| 待核 | 306 组 |
-| 未标 | 42 组 |
-| 已有已核点的作品 | 121 部 |
+| 已核 | **458 组** |
+| 待核 | 185 组 |
+| 剧情地 | 85 组 |
+| 未标 | 31 组 |
 
-已核分类：同机位 359、同建筑 26、同街区 12、原型 2、官方媒体对照 12。
+已核分类：同机位 359、同建筑 26、同街区 12、原型 49、官方媒体对照 12。
 
-> 本轮清理了 50 个“anitabi 点位 xxxx”技术占位和 5 个同作品同地点重复条，避免用没有地名的条目充数；同时补入《昨日青空》铁道路口、章府里6号楼、大寺前三组具体对照。
+> 47 部零坐标的待考作品只进作品表、不生成占位坐标；剧情地（历史都城、神话地名、虚构古镇等故事设定）单独归类，不计入待核。
 
 ## 在线预览
 
@@ -39,9 +39,13 @@
 .
 ├── index.html              # 完整地图页面（数据仍内联，保证单文件可离线打开）
 ├── data/
-│   ├── works.json          # 231 部作品 + 814 个点，机器可读
+│   ├── works.json          # 231 部作品 + 759 个点，机器可读（由 tools/sync_data.py 生成）
 │   ├── pairs.json          # 官方/媒体对照图的组合关系
 │   └── images.json         # 对照图 URL 注册表
+├── tools/
+│   ├── sync_data.py        # 以主 HTML 为唯一来源生成 data/*.json 并校验一致
+│   ├── check_links.py      # 活链巡检：检测 still/real/备用图可访问性
+│   └── archive_images.py   # 外链图归档骨架（dry-run，--apply 才下载）
 ├── README.md
 ├── CONTRIBUTING.md         # 补点与纠错规则
 ├── sources.md              # 主要来源与侵权处理
@@ -77,7 +81,7 @@
 | `待核` | 尚未找到同一场景证据，详情页会标“待核 · 泛图” |
 | 空 | 早期未标点，仍需逐点核 |
 
-> `待核` 不是“已确认”，只是保留候选。欢迎按 `CONTRIBUTING.md` 提供证据替换。
+> 剧情地由 spot 的 `story: true` 标记（历史都城、神话地名、虚构古镇等故事设定），不按实景核对，也不计入待核。`待核` 不是“已确认”，只是保留候选。欢迎按 `CONTRIBUTING.md` 提供证据替换。
 
 ## 数据字段
 
@@ -107,7 +111,9 @@
   "lat": 00.0,
   "lng": 000.0,
   "basis": "实拍地 / 剧情地 / 建筑原型",
+  "story": false,
   "still": "作品截图 URL",
+  "stillBackup": "截图加载失败时的备用剧照 URL",
   "real": "实景图 URL",
   "imageMatch": "同机位",
   "stillSrc": "截图来源",
@@ -151,3 +157,14 @@
 - 部分早期条目仍是泛图，已标 `待核`；
 - 坐标精度到地点中心，未逐点做门牌级校正；
 - 作品数量与地点数量会继续增长，README 统计以 `index.html` 的计数条为准。
+
+## 本地工具
+
+```bash
+python tools/sync_data.py        # 从主 HTML 重新生成 data/*.json 并复制 index.html
+python tools/sync_data.py --check # 只校验仓库与主 HTML 是否一致
+python tools/check_links.py       # 全量活链巡检（--verified 只检已核，--limit N 抽样）
+python tools/archive_images.py     # 外链图归档 dry-run；--apply 下载到 assets/img/
+```
+
+> 主 HTML（开发源）与 `data/*.json` 由 `sync_data.py` 保持同源；改数据请先改主 HTML，再跑同步，不要手改 `data/`。
