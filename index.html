@@ -7,6 +7,14 @@
 <title>次元坐标 · 中国动漫巡礼地图（全量双图版）</title>
 <meta name="description" content="把中国动画、动画电影与特摄里出现过的真实取景地、建筑原型与剧情设定地，按作品年份落到地图上，逐点配动画截图与实景对照。">
 <meta name="theme-color" content="#0b1214">
+<script>
+/* 主题：localStorage 记忆，无记录跟随系统；渲染前落到 <html>，避免闪烁 */
+(function(){try{
+  var saved=localStorage.getItem("cy-theme");
+  var theme=saved||(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+  document.documentElement.dataset.theme=theme;
+}catch(e){document.documentElement.dataset.theme="light";}})();
+</script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="次元坐标 · 中国动漫巡礼地图">
 <meta property="og:description" content="中国动画 / 动画电影 / 特摄取景地、原型与剧情地双图对照地图。">
@@ -332,6 +340,7 @@ body.slim .detail{left:auto;right:20px;top:20px;bottom:auto;max-height:calc(100v
       <button id="tRandom" title="随机一部作品" aria-label="随机一部作品"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20l5-5M21 3l-6 6M4 4l5 5M16 21h5v-5M21 21l-6-6"/></svg></button>
       <button id="tFit" title="回到全国" aria-label="回到全国"><svg viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button>
       <button id="tLocate" title="定位到我" aria-label="定位到我"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+      <button id="tTheme" title="切换深色 / 浅色" aria-label="切换深色浅色主题"></button>
     </div>
   </main>
 </div>
@@ -34009,6 +34018,24 @@ el('tLocate').onclick = ()=>{
   map.locate({setView:true,maxZoom:11});
   map.once('locationerror', ()=>toast('浏览器没有拿到定位权限，可以手动拖动地图'));
 };
+/* ---------- 主题切换 ---------- */
+const tTheme=el('tTheme');
+function themeIcon(t){ return t==='dark'
+  ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
+  : '<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg>'; }
+function applyTheme(t){
+  document.documentElement.dataset.theme=t;
+  tTheme.innerHTML=themeIcon(t);
+  tTheme.title = t==='dark'?'当前深色，点击切浅色':'当前浅色，点击切深色';
+  var mc=document.querySelector('meta[name="theme-color"]');
+  if(mc) mc.setAttribute('content', t==='dark'?'#10181a':'#dbe8ea');
+}
+tTheme.onclick=()=>{
+  var next=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  try{localStorage.setItem('cy-theme',next);}catch(e){}
+  applyTheme(next);
+};
+applyTheme(document.documentElement.dataset.theme||'light');
 document.addEventListener('keydown', e=>{
   const tag=(document.activeElement&&document.activeElement.tagName)||'';
   if((e.key==='/' || ((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')) && !/INPUT|TEXTAREA|SELECT/.test(tag)){
@@ -34138,6 +34165,60 @@ body.v2 .v2tools button{width:34px;height:34px;border:1px solid rgba(25,35,30,.1
 body.v2 .v2tools button:hover{background:#fff;transform:translateY(-1px);box-shadow:0 5px 14px rgba(25,35,30,.16)}
 body.v2 .v2tools svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:760px){body.v2 .v2tools{right:10px;bottom:72px}body.v2 .v2tools button{width:32px;height:32px}}
+</style>
+
+<style>
+/* ===== 深色主题覆盖（v2 浅色皮肤的深色翻版） ===== */
+html[data-theme="dark"] body.v2{background:#10181a;color:#e6e0d0;--gold:#f0a868;--gold2:#f5c98a}
+html[data-theme="dark"] body.v2 #mapWrap{background:#0d1517}
+html[data-theme="dark"] body.v2 #map{background:#0d1517!important}
+html[data-theme="dark"] body.v2 .leaflet-container{background:#0d1517}
+html[data-theme="dark"] body.v2 #panel{background:rgba(18,27,29,.96);border-color:rgba(240,232,213,.14);box-shadow:0 18px 46px rgba(0,0,0,.45);color:#e6e0d0}
+html[data-theme="dark"] body.v2 .stat b{color:#f0c987}
+html[data-theme="dark"] body.v2 .stat span{color:#93a09b}
+html[data-theme="dark"] body.v2 .searchbox input{background:rgba(0,0,0,.28);border-color:rgba(240,232,213,.14);color:#e6e0d0}
+html[data-theme="dark"] body.v2 .searchbox input::placeholder{color:#8a948c}
+html[data-theme="dark"] body.v2 .searchbox .sicon,html[data-theme="dark"] body.v2 .searchbox .clear{color:#93a09b}
+html[data-theme="dark"] body.v2 .list{border-top-color:rgba(240,232,213,.10)}
+html[data-theme="dark"] body.v2 .work{border-bottom-color:rgba(240,232,213,.09)}
+html[data-theme="dark"] body.v2 .work-head:hover{background:rgba(217,169,92,.08)}
+html[data-theme="dark"] body.v2 .work-head.active{background:rgba(217,169,92,.13)}
+html[data-theme="dark"] body.v2 .year{color:#93a09b}
+html[data-theme="dark"] body.v2 .wtitle{color:#e6e0d0}
+html[data-theme="dark"] body.v2 .wmeta,html[data-theme="dark"] body.v2 .wregion{color:#93a09b}
+html[data-theme="dark"] body.v2 .badge{background:rgba(255,255,255,.07);color:#c7d0ca;border-color:rgba(240,232,213,.12)}
+html[data-theme="dark"] body.v2 .badge.movie{background:rgba(196,99,60,.18);color:#ef9a76;border-color:rgba(196,99,60,.35)}
+html[data-theme="dark"] body.v2 .badge.series{background:rgba(79,154,145,.18);color:#8fc9c1;border-color:rgba(79,154,145,.35)}
+html[data-theme="dark"] body.v2 .badge.comic{background:rgba(111,143,163,.18);color:#a8c4d6;border-color:rgba(111,143,163,.35)}
+html[data-theme="dark"] body.v2 .badge.tokusatsu{background:rgba(108,168,112,.18);color:#9dc9a0;border-color:rgba(108,168,112,.35)}
+html[data-theme="dark"] body.v2 .badge.story{background:rgba(150,110,170,.20);color:#c9a9d8;border-color:rgba(150,110,170,.38)}
+html[data-theme="dark"] body.v2 .thumb{background:#162326}
+html[data-theme="dark"] body.v2 .detail{background:rgba(18,27,29,.98);color:#e6e0d0;border-color:rgba(240,232,213,.14);box-shadow:0 22px 60px rgba(0,0,0,.5)}
+html[data-theme="dark"] body.v2 .detail .dwork{color:#93a09b}
+html[data-theme="dark"] body.v2 .detail .dtitle{color:#f2e8d5}
+html[data-theme="dark"] body.v2 .detail .dsub,html[data-theme="dark"] body.v2 .detail .dmeta{color:#93a09b}
+html[data-theme="dark"] body.v2 .detail .note{color:#cfc8b6;background:rgba(255,255,255,.05)}
+html[data-theme="dark"] body.v2 .detail .dclose{color:#93a09b}
+html[data-theme="dark"] body.v2 .detail .dclose:hover{background:rgba(255,255,255,.08)}
+html[data-theme="dark"] body.v2 .leaflet-control-zoom a{background:#1c282b;color:#e6e0d0;border-color:rgba(240,232,213,.16)}
+html[data-theme="dark"] body.v2 .leaflet-control-zoom a:hover{background:#263437}
+html[data-theme="dark"] body.v2 .leaflet-control-attribution{background:rgba(18,27,29,.82)!important;color:#8a948c!important}
+html[data-theme="dark"] body.v2 .leaflet-tooltip.tt{background:#162326;color:#f2e8d5;border-color:rgba(217,169,92,.35)}
+html[data-theme="dark"] body.v2 .leaflet-tooltip.tt span{color:#f0c987!important}
+html[data-theme="dark"] body.v2 .search-hot{border-top-color:rgba(240,232,213,.10)}
+html[data-theme="dark"] body.v2 .hot-label{color:#93a09b}
+html[data-theme="dark"] body.v2 .hot-chips button{border-color:rgba(240,232,213,.14);background:rgba(255,255,255,.06);color:#c7d0ca}
+html[data-theme="dark"] body.v2 .hot-chips button:hover{background:rgba(255,255,255,.12);border-color:rgba(240,232,213,.26);color:#f2e8d5}
+html[data-theme="dark"] body.v2 .hot-tip{color:#8a948c}
+html[data-theme="dark"] body.v2 .thumb.ph{background:#162326;border-color:rgba(240,232,213,.14)}
+html[data-theme="dark"] body.v2 .hero-note{color:#9aa49d;border-top-color:rgba(240,232,213,.12)}
+html[data-theme="dark"] body.v2 .hero-source{color:#ef9a76}
+html[data-theme="dark"] body.v2 .shotmark{border-color:#162326;background:#162326}
+html[data-theme="dark"] body.v2 .shotmark span{border-color:#162326}
+html[data-theme="dark"] body.v2 .hero-title{color:#f2e8d5}
+html[data-theme="dark"] body.v2 .hero-meta,html[data-theme="dark"] body.v2 .hero-kicker{color:#93a09b}
+html[data-theme="dark"] body.v2 .v2tools button{background:rgba(18,27,29,.96);border-color:rgba(240,232,213,.16);color:#e6e0d0}
+html[data-theme="dark"] body.v2 .v2tools button:hover{background:#263437}
 </style>
 </body>
 </html>
