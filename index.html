@@ -33774,9 +33774,8 @@ function renderList(){
     const spots = w.spots.filter(s=>spotPass(s)&&match(s));
     const isOpen = state.selectedWork===w.id || (state.q && spots.length>0);
     const t = thumbFor(w);
-    const ex = w.spots.filter(s=>PAIR_EXACT.has(s.imageMatch)).length;
-    const pd = w.spots.filter(s=>s.imageMatch==='待核').length;
-    const stN = w.spots.filter(s=>s.story).length;
+    let ex=0, pd=0, stN=0;
+    for(const sp of w.spots){ if(PAIR_EXACT.has(sp.imageMatch)) ex++; else if(sp.imageMatch==='待核') pd++; if(sp.story) stN++; }
     const groups = {};
     spots.forEach(s=>{ const k=s.city||'其他'; (groups[k]=groups[k]||[]).push(s); });
     const spotRow = s=>{
@@ -33947,12 +33946,14 @@ el('pairbar').addEventListener('click', e=>{
   updateWorkHero();
   renderList(); renderMarkers(); drawRoute(); fitSpots();
 });
+let qTimer;
 el('q').addEventListener('input', e=>{
   state.q = e.target.value.trim();
   el('clearQ').style.display = state.q?'block':'none';
   document.body.classList.toggle('searching', !!state.q || state.pairFilter!=='all');
   state.selectedWork = null;
-  renderList(); renderMarkers(); drawRoute(); fitSpots();
+  clearTimeout(qTimer);
+  qTimer = setTimeout(()=>{ renderList(); renderMarkers(); drawRoute(); fitSpots(); }, 150);
 });
 el('clearQ').onclick = ()=>{ el('q').value=''; state.q=''; el('clearQ').style.display='none'; document.body.classList.toggle('searching', state.pairFilter!=='all'); state.selectedWork=null; updateWorkHero(); renderList(); renderMarkers(); fitSpots(); };
 el('resetBtn').onclick = ()=>{
@@ -34067,7 +34068,7 @@ document.addEventListener('keydown', e=>{
   }
 });
 
-window.addEventListener('resize', ()=>{ map.invalidateSize(); renderMarkers(); });
+window.addEventListener('resize', ()=>map.invalidateSize());
 </script>
 <style>
 .leaflet-tooltip.tt{background:#101a1c;color:#f2e8d5;border:1px solid rgba(217,169,92,.4);font-family:'Noto Sans SC',sans-serif;font-size:11px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.4)}
