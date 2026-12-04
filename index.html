@@ -33970,13 +33970,16 @@ function pairHTML(s){
   const mainStill = s.still || '';
   const fbStill = s.stillBackup || '';
   const shownStill = mainStill || fbStill;
-  if(shownStill || s.real){
+  const mainReal = s.real || '';
+  const fbReal = /^https:\/\/img[012]\.baidu\.com\//.test(s.realSrc || '') ? (s.realSrc || '') : '';
+  const shownReal = mainReal || fbReal;
+  if(shownStill || shownReal){
     const stillCap = `${s.stillTitle?s.stillTitle+' · ':''}${s.stillCredit||'公开网络'}${s.stillKind==='work'?' · 作品剧照':''}${s.stillSrc?` · <a href="${s.stillSrc}" target="_blank" rel="noopener">来源 ↗</a>`:''}${s.stillBackup?` · 备用 ${s.stillBackupCredit}`:''}`;
     const realCap = `${s.realCredit||'公开网络'}${s.realTitle?` · ${s.realTitle}`:''}${s.realSrc?` · <a href="${s.realSrc}" target="_blank" rel="noopener">来源 ↗</a>`:''}`;
     const match = s.imageMatch?`<div class="matchbadge ${PAIR_EXACT.has(s.imageMatch)?'ok':'warn'}">${s.imageMatch}</div>${s.pairNote?`<div class="matchnote">${s.pairNote}</div>`:''}`:'';
     return `<div class="duo">
       <figure><span class="lab">剧照</span>${s.imageMatch==='待核'?'<span class="pendingtag">待核 · 泛图</span>':''}${shownStill?`<img src="${shownStill}" data-fb="${mainStill?fbStill:''}" alt="${s.name} 剧照" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.removeAttribute('data-fb')}else{this.style.display='none';this.nextElementSibling.style.display='flex'}"><div class="ph" style="display:none">图源失效 · 待补</div>`:'<div class="ph">剧照待补</div>'}<figcaption>${stillCap}</figcaption></figure>
-      <figure><span class="lab">实景</span>${s.real?`<img src="${s.real}" alt="${s.name} 实景" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="ph" style="display:none">实景图源失效 · 待补</div>`:'<div class="ph">实景待补</div>'}<figcaption>${realCap}</figcaption></figure>
+      <figure><span class="lab">实景</span>${shownReal?`<img src="${shownReal}" data-fb="${mainReal?fbReal:''}" alt="${s.name} 实景" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.removeAttribute('data-fb')}else{this.style.display='none';this.nextElementSibling.style.display='flex'}"><div class="ph" style="display:none">实景图源失效 · 待补</div>`:'<div class="ph">实景待补</div>'}<figcaption>${realCap}</figcaption></figure>
     </div>${match}
     <div class="claim">图片版权归原作者与来源网站；保留水印，仅作个人非商业巡礼参考。如有侵权，请在来源页留言或联系作者，<strong>侵权速删</strong>。</div>`;
   }
