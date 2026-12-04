@@ -181,6 +181,10 @@ figure.single.photo img{max-height:31vh}
 .dfoot a{font-size:10px;color:var(--gold2)}
 .dfoot button{border:1px solid var(--line2);background:transparent;color:var(--paper2);border-radius:6px;font-size:10px;padding:7px 9px;cursor:pointer}
 .dfoot #wishBtn{margin-left:auto}
+.derr{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.derr button{border:1px solid var(--line2);background:transparent;color:var(--paper2);border-radius:6px;font-size:10px;padding:7px 9px;cursor:pointer}
+.derr button:hover{border-color:var(--gold);color:var(--gold)}
+.derr .small{font-size:10px;color:var(--muted)}
 .toast{position:absolute;left:50%;top:74px;transform:translateX(-50%);z-index:600;background:rgba(217,169,92,.95);color:#1b1408;
   font-size:11px;font-weight:700;padding:8px 12px;border-radius:999px;opacity:0;pointer-events:none;transition:.2s}
 .toast.show{opacity:1}
@@ -33966,11 +33970,16 @@ function openDetail(s){
         <button id="copyLink" title="复制该点位链接">复制链接</button>
         <button id="wishBtn">${st?'★ 已收藏':'☆ 收藏'}</button>
       </div>
+      <div class="derr">
+        <button id="errBtn">指出错误 · 勘误此点位</button>
+        <span class="small">信息有误？说明情况，作者核对后修正</span>
+      </div>
     </div>`;
   setTimeout(()=>{ el('detail').querySelectorAll('.duo img[data-fb]').forEach(img=>{ if(img.dataset.fb && (!img.complete || !img.naturalWidth)){ img.src=img.dataset.fb; img.removeAttribute('data-fb'); } }); }, 3500);
   el('detail').classList.add('show');
   el('dclose').onclick = closeDetail;
   el('wishBtn').onclick = ()=>{ toggleWish(s.id); openDetail(s); };
+  el('errBtn').onclick = ()=>{ prefillFromSpot(w,s); showSubmit(); };
   const copyBtn = el('copyLink');
   if(copyBtn) copyBtn.onclick = async ()=>{
     const url = location.href;
@@ -34052,6 +34061,16 @@ const SUBMIT_REPO = '66SHUN66/china-anime-pilgrimage-map';
 const SUBMIT_EMAIL = '';        // 维护者邮箱：填写后显示「邮件反馈」通道
 const SUBMIT_FORM_URL = '';     // 第三方问卷 / 表单地址：填写后显示「在线表单」通道
 function showSubmit(){ el('submit').classList.add('show'); }
+function prefillFromSpot(w, s){
+  el('fType').value = '勘误';
+  el('fWork').value = w.title || '';
+  el('fSpot').value = s.name || '';
+  el('fCity').value = [s.city, s.province].filter(Boolean).join(' / ');
+  el('fImg').value = '';
+  el('fSrc').value = s.source || w.source || '';
+  const coord = (s.lat && s.lng) ? `坐标 ${s.lat}, ${s.lng}。` : '';
+  el('fNote').value = `当前条目：《${w.title}》·「${s.name}」，${coord}请说明哪里有误、正确信息应为：`;
+}
 el('submitBtn').onclick = showSubmit;
 el('closeSubmit').onclick = ()=>el('submit').classList.remove('show');
 el('submit').addEventListener('click', e=>{ if(e.target===el('submit')) el('submit').classList.remove('show'); });
