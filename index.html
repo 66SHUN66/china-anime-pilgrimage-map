@@ -136,6 +136,8 @@ h1 span{color:var(--gold2)}
 .pin.selected i{width:14px;height:14px;box-shadow:0 0 0 4px rgba(240,201,135,.25),0 0 18px rgba(240,201,135,.55)}
 .pin.pulse:after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;border:1px solid rgba(240,201,135,.6);animation:pulse 1.8s infinite}
 @keyframes pulse{0%{transform:scale(.6);opacity:.8}100%{transform:scale(1.5);opacity:0}}
+.cluster{width:30px;height:30px;display:grid;place-items:center;position:relative}
+.cluster i{display:grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:13px;background:var(--pc,#d9a95c);color:#fff;font-size:11px;font-weight:700;font-style:normal;border:1.5px solid rgba(11,18,20,.9);box-shadow:0 2px 8px rgba(0,0,0,.4)}
 /* 详情卡 */
 .detail{position:absolute;left:20px;bottom:66px;width:390px;max-height:72%;z-index:450;display:none;
   background:linear-gradient(180deg,rgba(16,26,28,.97),rgba(11,18,20,.97));border:1px solid var(--line2);
@@ -33716,10 +33718,14 @@ L.control.zoom({position:'bottomright'}).addTo(map);
 const markerLayer = L.layerGroup().addTo(map);
 const routeLayer = L.layerGroup().addTo(map);
 const markers = new Map();
+let renderTimer = null;
+function scheduleRender(){ clearTimeout(renderTimer); renderTimer = setTimeout(renderMarkers, 120); }
 map.on('zoomend', ()=>{
   const on = map.getZoom() >= 8;
-  if(on !== state.shotZoom){ state.shotZoom = on; renderMarkers(); }
+  if(on !== state.shotZoom) state.shotZoom = on;
+  scheduleRender();
 });
+map.on('moveend', scheduleRender);
 
 function pinIcon(spot, selected){
   const cls = ['pin'];
@@ -33775,11 +33781,40 @@ function match(s){
 function visibleSpots(){
   return SPOTS.filter(s => spotPass(s) && match(s) && (state.selectedWork ? s.work.id===state.selectedWork : true));
 }
+function inView(s, b){ return s.lat>=b.getSouth() && s.lat<=b.getNorth() && s.lng>=b.getWest() && s.lng<=b.getEast(); }
 function renderMarkers(){
   markerLayer.clearLayers(); markers.clear();
   const list = visibleSpots();
+  const bounds = map.getBounds().pad(0.18);
+  const sel = state.selectedSpot ? list.find(x=>x.id===state.selectedSpot) : null;
+  const shown = list.filter(s=> inView(s,bounds) || (sel && s.id===sel.id));
+  const z = map.getZoom();
+
+  /* 低缩放：按网格聚合为概览圆点，避免全国视角上千标记叠在一起 */
+  if(z < 7.5){
+    const cell = z < 5 ? 0.4 : 0.18;
+    const groups = new Map();
+    shown.forEach(s=>{
+      const k = Math.floor(s.lat/cell)+'_'+Math.floor(s.lng/cell);
+      if(!groups.has(k)) groups.set(k,[]);
+      groups.get(k).push(s);
+    });
+    groups.forEach(arr=>{
+      const n = arr.length;
+      const avgLat = arr.reduce((a,s)=>a+s.lat,0)/n;
+      const avgLng = arr.reduce((a,s)=>a+s.lng,0)/n;
+      const names = arr.slice(0,3).map(s=>s.name).join('、');
+      const icon = L.divIcon({className:'', html:`<div class="cluster" style="--pc:${arr[0].work.color}"><i>${n}</i></div>`, iconSize:[30,30], iconAnchor:[15,15]});
+      const m = L.marker([avgLat,avgLng],{icon,riseOnHover:true});
+      m.bindTooltip(`${n} 个取景点：${names}${n>3?' …':''}`,{direction:'top',offset:[0,-8],className:'tt'});
+      m.on('click',()=>map.flyTo([avgLat,avgLng], Math.max(z+1,8),{duration:.7}));
+      m.addTo(markerLayer);
+    });
+    return;
+  }
+
   const seen = {};
-  list.forEach(s=>{
+  shown.forEach(s=>{
     const key = s.lat.toFixed(4)+','+s.lng.toFixed(4);
     const n = seen[key] || 0; seen[key] = n + 1;
     let lat = s.lat, lng = s.lng;
