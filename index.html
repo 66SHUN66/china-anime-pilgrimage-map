@@ -283,10 +283,13 @@ body.slim .detail{left:auto;right:20px;top:20px;bottom:auto;max-height:calc(100v
       <button class="chip" data-f="movie">动画电影</button>
       <button class="chip" data-f="series">动画剧集</button>
       <button class="chip" data-f="tokusatsu">特摄</button>
+      <button class="chip" data-f="short">短片</button>
+      <button class="chip" data-f="shoot">取景地</button>
+      <button class="chip" data-f="prototype">原型·采风</button>
+      <button class="chip" data-f="story">剧情地</button>
       <button class="chip" data-f="anitabi">anitabi 补录</button>
       <button class="chip" data-f="platform">平台补录</button>
       <button class="chip" data-f="dual">双图</button>
-      <button class="chip" data-f="story">剧情地</button>
       <button class="chip" data-f="recent">近 15 年</button>
     </div>
     <div class="searchbox">
@@ -8174,7 +8177,7 @@ const WORKS = [
     "province": "上海",
     "lat": 31.227,
     "lng": 121.473,
-    "basis": "同机位",
+    "basis": "取景地",
     "note": "叶峰在人民广场远眺上海博物馆的镜头，以上海博物馆前广场为现实机位；片中上海标志性城市景观之一。",
     "source": "https://news.sina.cn/2017-11-10/detail-ifynrsrf3650315.d.html?vt=4",
     "still": "assets/img/woweige_still.jpg",
@@ -8350,7 +8353,7 @@ const WORKS = [
     "province": "重庆",
     "lat": 29.7,
     "lng": 107.38,
-    "basis": "待核",
+    "basis": "场景原型",
     "note": "片中地下工程/核设施场景被观众对应涪陵816地下核工程；属观众比对线索，待官方或逐点对照核实。",
     "source": "https://www.iesdouyin.com/share/video/7466408435140119842",
     "still": "assets/img/zhanshen_still.jpg",
@@ -8971,7 +8974,7 @@ const WORKS = [
     "province": "湖南",
     "lat": 29.361,
     "lng": 110.562,
-    "basis": "待核",
+    "basis": "场景原型",
     "note": "人民日报转载原画手稿中溶洞场景与张家界武陵源黄龙洞高度相似；系网友比对发现，未获官方逐点对照，列为待核。",
     "source": "https://moment.rednet.cn/rednetcms/news/localNews/20150714/181049.html",
     "still": "",
@@ -10114,7 +10117,7 @@ const WORKS = [
     "province": "贵州",
     "lat": 27.187,
     "lng": 108.175,
-    "basis": "待核",
+    "basis": "场景原型",
     "note": "粉丝比对认为蚩梦家乡万毒窟的苗寨吊脚楼、依山灯火景观对应西江千户苗寨；属观众比对，未获官方逐点对照，列为待核。",
     "source": "https://www.iesdouyin.com/share/video/7689796800093759589",
     "still": "assets/img/buliangren_still.jpg",
@@ -15398,7 +15401,7 @@ const WORKS = [
     "province": "广东",
     "lat": 22.815,
     "lng": 113.315,
-    "basis": "同机位",
+    "basis": "取景地",
     "note": "片中学习厨艺的校园场景取自顺德职业技术学院；预告片中校园建筑与道路经实地勘景后艺术还原。",
     "source": "http://m.163.com/dy/article/J1RCOOET0514G11E.html",
     "still": "",
@@ -15423,7 +15426,7 @@ const WORKS = [
     "province": "广东",
     "lat": 22.805,
     "lng": 113.25,
-    "basis": "同机位",
+    "basis": "取景地",
     "note": "片中美食一条街“顺峰街”取景自顺德大良顺峰街片区，沿街食肆、招牌与骑楼街景参照现实街区。",
     "source": "https://www.iesdouyin.com/share/video/7337613017829412133",
     "still": "",
@@ -33599,6 +33602,14 @@ function pairPass(s){
   if(state.pairFilter==='unmarked') return !s.imageMatch && !s.story;
   return true;
 }
+function kindOf(b){
+  b = b || '';
+  if(b.includes('剧情')) return 'story';
+  if(b.includes('anitabi') || b.includes('平台线索')) return 'source';
+  if(b.includes('取景') || b.includes('入镜') || b.includes('实景采风')) return 'shoot';
+  return 'prototype';
+}
+function yearText(w){ return w.yearLabel || (Number.isInteger(w.year) && w.year > 1800 ? w.year : '年份不详'); }
 function shotOf(s){ if(s.still) return s.still; if(s.stillBackup) return s.stillBackup; if(s.shot) return s.shot; const p=s.pair&&PAIRS[s.pair]; return p&&IMG[p.imgs[0]]||null; }
 
 /* ---------- 统计 ---------- */
@@ -33653,6 +33664,9 @@ function spotPass(s){
   if(state.filter === 'story') return !!s.story;
   if(state.filter === 'recent') return s.work.year >= 2011;
   if(state.filter === 'all') return true;
+  if(state.filter === 'short') return s.work.form === 'short';
+  if(state.filter === 'shoot') return kindOf(s.basis) === 'shoot';
+  if(state.filter === 'prototype') return kindOf(s.basis) === 'prototype';
   return s.work.form === state.filter;
 }
 function workPass(w){
@@ -33668,6 +33682,9 @@ function workPass(w){
   }
   if(state.filter === 'story') return w.spots.some(s=>s.story);
   if(state.filter === 'recent') return w.year >= 2011;
+  if(state.filter === 'short') return w.form === 'short';
+  if(state.filter === 'shoot') return w.spots.some(s=>kindOf(s.basis)==='shoot');
+  if(state.filter === 'prototype') return w.spots.some(s=>kindOf(s.basis)==='prototype');
   if(state.filter !== 'all') return w.form === state.filter;
   return true;
 }
@@ -33724,7 +33741,7 @@ function updateWorkHero(){
   box.innerHTML = `<div class="hero-top">
       <div class="hero-cover" style="--pc:${w.color}">${t?`<img src="${t}" alt="">`:w.title.slice(0,1)}</div>
       <div class="hero-info">
-        <div class="hero-kicker">${w.yearLabel||w.year} · ${w.typeName}</div>
+        <div class="hero-kicker">${yearText(w)} · ${w.typeName}</div>
         <div class="hero-title">${w.title}</div>
         <div class="hero-meta">${w.region} · ${w.spots.length} 个地标${shots?` · ${shots} 张截图`:''}</div>
       </div>
@@ -33775,7 +33792,7 @@ function renderList(){
     ).join('');
     return `<div class="work ${isOpen?'open':''}" data-wid="${w.id}">
       <div class="work-head ${state.selectedWork===w.id?'active':''}" data-wid="${w.id}" style="--wc:${w.color}">
-        <div class="year"><span class="wd" style="background:${w.color}"></span>${w.yearLabel||w.year}</div>
+        <div class="year"><span class="wd" style="background:${w.color}"></span>${yearText(w)}</div>
         <div class="wmain">
           <div class="wtitle">${w.title}</div>
           <div class="wmeta">
@@ -33861,7 +33878,7 @@ function openDetail(s){
   el('detail').innerHTML = `
     <button class="dclose" id="dclose">×</button>
     <div class="dtop">
-      <div class="dwork">${w.yearLabel||w.year} · ${w.typeName}</div>
+      <div class="dwork">${yearText(w)} · ${w.typeName}</div>
       <div class="dtitle">${s.name}</div>
       <div class="dsub">${s.city&&s.city!==s.province?s.city+" · ":""}${s.province}　|　${s.basis}</div>
       <div class="dmeta">
