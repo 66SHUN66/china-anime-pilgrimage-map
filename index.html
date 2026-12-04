@@ -206,6 +206,9 @@ figure.single.photo img{max-height:31vh}
 .form-row.two{display:flex;gap:10px}
 .form-row.two>div{flex:1}
 .submit-go{margin-top:6px;width:100%;border:1px solid var(--gold);background:var(--gold);color:#1b1408;font-weight:700;border-radius:9px;padding:10px;font-size:12px;cursor:pointer}
+.channel-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ch-btn{flex:1;min-width:90px;border:1px solid var(--line2);background:rgba(0,0,0,.2);color:var(--paper);border-radius:9px;padding:9px 8px;font-size:11px;cursor:pointer}
+.ch-btn:hover{border-color:var(--gold)}
 /* 移动端 */
 @media(max-width:760px){
   #app{flex-direction:column}
@@ -378,7 +381,7 @@ body.slim .detail{left:auto;right:20px;top:20px;bottom:auto;max-height:calc(100v
   <div class="modal-card">
     <button class="x" id="closeSubmit">×</button>
     <h2>补充线索 / 投稿</h2>
-    <p class="small">填写后会跳转到 GitHub 新建 Issue，登录后提交；作者定期核对收录。作品名与点位名至少填一项。</p>
+    <p class="small">填写后选择下方任一通道提交；作品名与点位名至少填一项。作者定期核对收录。</p>
     <form id="submitForm">
       <div class="form-row">
         <label>类型</label>
@@ -420,7 +423,15 @@ body.slim .detail{left:auto;right:20px;top:20px;bottom:auto;max-height:calc(100v
         <label>备注说明</label>
         <textarea id="fNote" rows="3" placeholder="补充细节、坐标线索、核对依据等（可选）"></textarea>
       </div>
-      <button type="submit" class="submit-go">生成 Issue 并跳转 →</button>
+      <div class="channel-box">
+        <button type="button" class="submit-go" id="chIssue">GitHub Issue 提交 →</button>
+        <div class="channel-row">
+          <button type="button" class="ch-btn" id="chCopy">复制线索文本</button>
+          <button type="button" class="ch-btn" id="chDownload">下载线索文件</button>
+          <button type="button" class="ch-btn" id="chMail" hidden>邮件反馈</button>
+          <button type="button" class="ch-btn" id="chForm" hidden>在线表单</button>
+        </div>
+      </div>
     </form>
   </div>
 </div>
@@ -34038,15 +34049,17 @@ el('about').addEventListener('click', e=>{ if(e.target===el('about')) el('about'
 
 /* ---------- 投稿（GitHub Issue 预填） ---------- */
 const SUBMIT_REPO = '66SHUN66/china-anime-pilgrimage-map';
+const SUBMIT_EMAIL = '';        // 维护者邮箱：填写后显示「邮件反馈」通道
+const SUBMIT_FORM_URL = '';     // 第三方问卷 / 表单地址：填写后显示「在线表单」通道
 function showSubmit(){ el('submit').classList.add('show'); }
 el('submitBtn').onclick = showSubmit;
 el('closeSubmit').onclick = ()=>el('submit').classList.remove('show');
 el('submit').addEventListener('click', e=>{ if(e.target===el('submit')) el('submit').classList.remove('show'); });
-el('submitForm').addEventListener('submit', e=>{
-  e.preventDefault();
+
+function collectPayload(){
   const work = el('fWork').value.trim();
   const spot = el('fSpot').value.trim();
-  if(!work && !spot){ toast('请至少填写作品名或点位名'); return; }
+  if(!work && !spot){ toast('请至少填写作品名或点位名'); return null; }
   const type = el('fType').value;
   const city = el('fCity').value.trim();
   const basis = el('fBasis').value;
@@ -34066,10 +34079,57 @@ el('submitForm').addEventListener('submit', e=>{
     '',
     '> 由地图「补充线索」表单生成，请核对后收录。'
   ].filter(x=>x!=='').join('\n');
-  const url = `https://github.com/${SUBMIT_REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(lines)}`;
-  window.open(url, '_blank');
-  el('submit').classList.remove('show');
-});
+  const plain = [
+    `类型：${type}`,
+    `作品：${work||'（待补）'}`,
+    spot?`点位：${spot}`:'',
+    city?`城市 / 省份：${city}`:'',
+    `依据：${basis}`,
+    img?`图片：${img}`:'',
+    src?`出处：${src}`:'',
+    note?`备注：${note}`:''
+  ].filter(x=>x!=='').join('\n');
+  return {title, lines, plain};
+}
+
+el('chIssue').onclick = ()=>{
+  const p=collectPayload(); if(!p) return;
+  const url=`https://github.com/${SUBMIT_REPO}/issues/new?title=${encodeURIComponent(p.title)}&body=${encodeURIComponent(p.lines)}`;
+  window.open(url,'_blank'); el('submit').classList.remove('show');
+};
+el('chCopy').onclick = async ()=>{
+  const p=collectPayload(); if(!p) return;
+  const text=`${p.title}\n\n${p.plain}`;
+  try{ await navigator.clipboard.writeText(text); toast('线索已复制，可粘贴发送给维护者'); }
+  catch{
+    const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toast('线索已复制，可粘贴发送给维护者'); }catch{ toast('复制失败，请改用下载文件'); }
+    document.body.removeChild(ta);
+  }
+};
+el('chDownload').onclick = ()=>{
+  const p=collectPayload(); if(!p) return;
+  const text=`${p.title}\n\n${p.plain}\n`;
+  const blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');
+  const safe=(p.title||'线索').replace(/[\\/:*?"<>|]/g,'_');
+  a.href=URL.createObjectURL(blob); a.download=safe+'.txt';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(a.href);
+  toast('线索文件已下载');
+};
+if(SUBMIT_EMAIL){
+  el('chMail').hidden=false;
+  el('chMail').onclick=()=>{
+    const p=collectPayload(); if(!p) return;
+    const url=`mailto:${SUBMIT_EMAIL}?subject=${encodeURIComponent(p.title)}&body=${encodeURIComponent(p.lines)}`;
+    window.location.href=url; el('submit').classList.remove('show');
+  };
+}
+if(SUBMIT_FORM_URL){
+  el('chForm').hidden=false;
+  el('chForm').onclick=()=>{ window.open(SUBMIT_FORM_URL,'_blank'); el('submit').classList.remove('show'); };
+}
 
 /* ---------- toast ---------- */
 let toastTimer;
