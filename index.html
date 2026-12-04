@@ -145,7 +145,8 @@ h1 span{color:var(--gold2)}
 .dclose{position:absolute;right:8px;top:8px;z-index:5;border:0;background:rgba(11,18,20,.7);color:var(--paper);width:28px;height:28px;border-radius:50%;font-size:16px}
 .dtop{padding:16px 16px 12px;border-bottom:1px solid var(--line)}
 .dwork{font-size:10px;letter-spacing:.12em;color:var(--gold);text-transform:uppercase}
-.dtitle{font-family:var(--serif);font-size:24px;line-height:1.2;margin:7px 0 6px;color:var(--paper)}
+.dworktitle{font-family:var(--serif);font-size:19px;font-weight:700;line-height:1.25;margin:6px 0 3px;color:var(--gold2)}
+.dtitle{font-family:var(--serif);font-size:16px;line-height:1.3;margin:0 0 6px;color:var(--paper)}
 .dsub{font-size:11px;color:var(--muted);line-height:1.7}
 .dmeta{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
 .dmeta .badge{font-size:9px}
@@ -224,7 +225,8 @@ figure.single.photo img{max-height:31vh}
   .legend{left:10px;bottom:10px;padding:7px 9px;gap:8px;font-size:9px}
   .detail{position:fixed;left:0;right:0;bottom:0;width:auto;max-height:78vh;border-radius:14px 14px 0 0;border-left:0;border-right:0;border-bottom:0;z-index:1200}
   .detail .figure.single img{height:46vh}
-  .detail .dtitle{font-size:20px}
+  .detail .dworktitle{font-size:17px}
+  .detail .dtitle{font-size:15px}
   .figure img{max-height:32vh}
   .compare img{max-height:22vh}
   figure.single.photo img{max-height:24vh}
@@ -33879,10 +33881,10 @@ function openDetail(s){
     <button class="dclose" id="dclose">×</button>
     <div class="dtop">
       <div class="dwork">${yearText(w)} · ${w.typeName}</div>
+      <div class="dworktitle">${w.title}</div>
       <div class="dtitle">${s.name}</div>
       <div class="dsub">${s.city&&s.city!==s.province?s.city+" · ":""}${s.province}　|　${s.basis}</div>
       <div class="dmeta">
-        <span class="badge ${w.form}">${w.title}</span>
         ${story?'<span class="badge story">剧情设定 · 非实拍</span>':''}
         ${s.still&&s.real?'<span class="badge movie">剧照+实景</span>':(s.still?'<span class="badge movie">有剧照</span>':'')}${s.layer==='anitabi'?'<span class="badge">anitabi 补录</span>':''}
       </div>
