@@ -196,13 +196,14 @@ figure.single.photo img{max-height:31vh}
 /* 弹窗 */
 .modal{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;padding:22px}
 .modal.show{display:flex}
-.modal-card{width:min(620px,100%);max-height:84vh;overflow:auto;background:linear-gradient(180deg,#142023,#0b1214);
+.modal-card{position:relative;width:min(620px,100%);max-height:84vh;overflow:auto;background:linear-gradient(180deg,#142023,#0b1214);
   border:1px solid var(--line2);border-radius:14px;padding:22px 22px 18px;box-shadow:0 30px 90px rgba(0,0,0,.6)}
-.modal-card h2{font-family:var(--serif);font-size:22px;margin:0 0 10px;color:var(--gold2)}
+.modal-card h2{font-family:var(--serif);font-size:22px;margin:0 30px 10px 0;color:var(--gold2)}
 .modal-card h3{font-size:12px;letter-spacing:.08em;color:var(--gold2);margin:14px 0 6px}
 .modal-card p{font-size:11px;line-height:1.85;color:var(--paper2);margin:0 0 10px}
 .modal-card .small{font-size:10px;color:var(--muted)}
-.modal-card .x{float:right;border:0;background:none;color:var(--muted);font-size:18px}
+.modal-card .x{position:absolute;top:14px;right:14px;z-index:3;border:0;background:rgba(0,0,0,.25);color:var(--muted);font-size:18px;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;cursor:pointer}
+.modal-card .x:hover{color:var(--gold2);border-color:var(--line2)}
 .panel-foot>span{display:flex;gap:10px;align-items:center}
 .form-row{margin:10px 0}
 .form-row label{display:block;font-size:10px;letter-spacing:.1em;color:var(--muted);margin-bottom:4px}
@@ -33977,7 +33978,13 @@ function openDetail(s){
         <span class="small">信息有误？说明情况，作者核对后修正</span>
       </div>
     </div>`;
-  setTimeout(()=>{ el('detail').querySelectorAll('.duo img[data-fb]').forEach(img=>{ if(img.dataset.fb && (!img.complete || !img.naturalWidth)){ img.src=img.dataset.fb; img.removeAttribute('data-fb'); } }); }, 3500);
+  setTimeout(()=>{ el('detail').querySelectorAll('.duo img').forEach(img=>{
+    if(img.complete && img.naturalWidth) return;
+    if(img.dataset.fb){ img.src=img.dataset.fb; img.removeAttribute('data-fb'); return; }
+    img.style.display='none';
+    const ph=img.nextElementSibling;
+    if(ph && ph.classList.contains('ph')) ph.style.display='flex';
+  }); }, 2200);
   el('detail').classList.add('show');
   el('dclose').onclick = closeDetail;
   el('wishBtn').onclick = ()=>{ toggleWish(s.id); openDetail(s); };
@@ -33996,7 +34003,7 @@ function openDetail(s){
   renderMarkers(); renderList();
 }
 function closeDetail(){ el('detail').classList.remove('show'); state.selectedSpot=null; if(history.replaceState) history.replaceState(null,'',location.pathname+location.search); renderMarkers(); renderList(); }
-document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeDetail(); el('about').classList.remove('show'); el('submit').classList.remove('show'); lb.classList.remove('show'); } });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeDetail(); el('about').classList.remove('show'); el('submit').classList.remove('show'); lb.classList.remove('show'); unlockBody(); } });
 
 /* ---------- 收藏 ---------- */
 function toggleWish(id){
@@ -34052,17 +34059,19 @@ el('randomBtn').onclick = ()=>{
 };
 
 /* ---------- 关于 ---------- */
-function showAbout(){ el('about').classList.add('show'); }
+function lockBody(){ document.body.style.overflow='hidden'; }
+function unlockBody(){ document.body.style.overflow=''; }
+function showAbout(){ el('about').classList.add('show'); lockBody(); }
 el('aboutBtn').onclick = showAbout;
 el('aboutBtn2').onclick = showAbout;
-el('closeAbout').onclick = ()=>el('about').classList.remove('show');
-el('about').addEventListener('click', e=>{ if(e.target===el('about')) el('about').classList.remove('show'); });
+el('closeAbout').onclick = ()=>{ el('about').classList.remove('show'); unlockBody(); };
+el('about').addEventListener('click', e=>{ if(e.target===el('about')){ el('about').classList.remove('show'); unlockBody(); } });
 
 /* ---------- 投稿（GitHub Issue 预填） ---------- */
 const SUBMIT_REPO = '66SHUN66/china-anime-pilgrimage-map';
 const SUBMIT_EMAIL = '';        // 维护者邮箱：填写后显示「邮件反馈」通道
 const SUBMIT_FORM_URL = '';     // 第三方问卷 / 表单地址：填写后显示「在线表单」通道
-function showSubmit(){ el('submit').classList.add('show'); }
+function showSubmit(){ el('submit').classList.add('show'); lockBody(); }
 function prefillFromSpot(w, s){
   el('fType').value = '勘误';
   el('fWork').value = w.title || '';
@@ -34074,8 +34083,8 @@ function prefillFromSpot(w, s){
   el('fNote').value = `当前条目：《${w.title}》·「${s.name}」，${coord}请说明哪里有误、正确信息应为：`;
 }
 el('submitBtn').onclick = showSubmit;
-el('closeSubmit').onclick = ()=>el('submit').classList.remove('show');
-el('submit').addEventListener('click', e=>{ if(e.target===el('submit')) el('submit').classList.remove('show'); });
+el('closeSubmit').onclick = ()=>{ el('submit').classList.remove('show'); unlockBody(); };
+el('submit').addEventListener('click', e=>{ if(e.target===el('submit')){ el('submit').classList.remove('show'); unlockBody(); } });
 
 function collectPayload(){
   const work = el('fWork').value.trim();
