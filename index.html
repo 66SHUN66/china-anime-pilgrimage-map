@@ -3070,7 +3070,7 @@ const WORKS = [
     "basis": "取景地",
     "note": "欧陆建筑与榕树，广州篇最集中的取景。",
     "source": "http://m.toutiao.com/group/6593980644898898440/",
-    "still": "https://image.anitabi.cn/user/0/bangumi/238986/points/lnqen7m1r-1719246689320.jpg?plan=h360",
+    "still": "assets/img/ss_shamian_still.jpg",
     "stillKind": "work",
     "stillSrc": "https://www.anitabi.cn/map?bangumiId=238986&pid=lnqen7m1r",
     "stillCredit": "anitabi · Anitabi",
@@ -30955,7 +30955,7 @@ const WORKS = [
     "layer": "anitabi",
     "shot": "https://image.anitabi.cn/user/1181/bangumi/4284/points/n9t8y0er1-1723797712438.jpg?plan=h360",
     "origin": "Anitabi@Zyglisfer",
-    "still": "https://image.anitabi.cn/user/1181/bangumi/4284/points/n9t8y0er1-1723797712438.jpg?plan=h360",
+    "still": "assets/img/ani4284_n9t8y0er1_still.jpg",
     "stillKind": "scene",
     "stillSrc": "https://www.anitabi.cn/map?bangumiId=4284&pid=n9t8y0er1",
     "stillCredit": "anitabi · Anitabi@Zyglisfer",
@@ -33967,12 +33967,15 @@ function pairHTML(s){
     return `<div class="compare">${p.imgs.map((k,i)=>`<figure class="figure" style="position:relative"><span class="lab">${(p.labels||['动画','实景'])[i]}</span><img src="${IMG[k]}" loading="lazy" alt="" onerror="this.closest('figure').style.display='none'"></figure>`).join('')}</div>
     <figcaption style="font-size:9px;color:#93a09b;padding:6px 2px 0;line-height:1.5">${p.caption}</figcaption>${pb}`;
   }
-  if(s.still || s.real){
+  const mainStill = s.still || '';
+  const fbStill = s.stillBackup || '';
+  const shownStill = mainStill || fbStill;
+  if(shownStill || s.real){
     const stillCap = `${s.stillTitle?s.stillTitle+' · ':''}${s.stillCredit||'公开网络'}${s.stillKind==='work'?' · 作品剧照':''}${s.stillSrc?` · <a href="${s.stillSrc}" target="_blank" rel="noopener">来源 ↗</a>`:''}${s.stillBackup?` · 备用 ${s.stillBackupCredit}`:''}`;
     const realCap = `${s.realCredit||'公开网络'}${s.realTitle?` · ${s.realTitle}`:''}${s.realSrc?` · <a href="${s.realSrc}" target="_blank" rel="noopener">来源 ↗</a>`:''}`;
     const match = s.imageMatch?`<div class="matchbadge ${PAIR_EXACT.has(s.imageMatch)?'ok':'warn'}">${s.imageMatch}</div>${s.pairNote?`<div class="matchnote">${s.pairNote}</div>`:''}`:'';
     return `<div class="duo">
-      <figure><span class="lab">剧照</span>${s.imageMatch==='待核'?'<span class="pendingtag">待核 · 泛图</span>':''}${s.still?`<img src="${s.still}" data-fb="${s.stillBackup||''}" alt="${s.name} 剧照" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.removeAttribute('data-fb')}else{this.style.display='none';this.nextElementSibling.style.display='flex'}"><div class="ph" style="display:none">图源失效 · 待补</div>`:'<div class="ph">剧照待补</div>'}<figcaption>${stillCap}</figcaption></figure>
+      <figure><span class="lab">剧照</span>${s.imageMatch==='待核'?'<span class="pendingtag">待核 · 泛图</span>':''}${shownStill?`<img src="${shownStill}" data-fb="${mainStill?fbStill:''}" alt="${s.name} 剧照" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.removeAttribute('data-fb')}else{this.style.display='none';this.nextElementSibling.style.display='flex'}"><div class="ph" style="display:none">图源失效 · 待补</div>`:'<div class="ph">剧照待补</div>'}<figcaption>${stillCap}</figcaption></figure>
       <figure><span class="lab">实景</span>${s.real?`<img src="${s.real}" alt="${s.name} 实景" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="ph" style="display:none">实景图源失效 · 待补</div>`:'<div class="ph">实景待补</div>'}<figcaption>${realCap}</figcaption></figure>
     </div>${match}
     <div class="claim">图片版权归原作者与来源网站；保留水印，仅作个人非商业巡礼参考。如有侵权，请在来源页留言或联系作者，<strong>侵权速删</strong>。</div>`;
