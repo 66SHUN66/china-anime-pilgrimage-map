@@ -198,6 +198,14 @@ figure.single.photo img{max-height:31vh}
 .modal-card p{font-size:11px;line-height:1.85;color:var(--paper2);margin:0 0 10px}
 .modal-card .small{font-size:10px;color:var(--muted)}
 .modal-card .x{float:right;border:0;background:none;color:var(--muted);font-size:18px}
+.panel-foot>span{display:flex;gap:10px;align-items:center}
+.form-row{margin:10px 0}
+.form-row label{display:block;font-size:10px;letter-spacing:.1em;color:var(--muted);margin-bottom:4px}
+.form-row input,.form-row select,.form-row textarea{width:100%;box-sizing:border-box;background:rgba(0,0,0,.25);border:1px solid var(--line2);border-radius:8px;color:var(--paper);padding:8px 10px;font-size:12px;font-family:var(--sans)}
+.form-row textarea{resize:vertical}
+.form-row.two{display:flex;gap:10px}
+.form-row.two>div{flex:1}
+.submit-go{margin-top:6px;width:100%;border:1px solid var(--gold);background:var(--gold);color:#1b1408;font-weight:700;border-radius:9px;padding:10px;font-size:12px;cursor:pointer}
 /* 移动端 */
 @media(max-width:760px){
   #app{flex-direction:column}
@@ -320,7 +328,7 @@ body.slim .detail{left:auto;right:20px;top:20px;bottom:auto;max-height:calc(100v
     <div class="list" id="list"></div>
     <footer class="panel-foot">
       <span>彩色·动画 / 方点·特摄 / 空心·剧情地 / 图片·截图</span>
-      <button id="aboutBtn">关于与来源</button>
+      <span><button id="submitBtn">补充线索</button><button id="aboutBtn">关于与来源</button></span>
     </footer>
   </aside>
   <main id="mapWrap">
@@ -363,6 +371,57 @@ body.slim .detail{left:auto;right:20px;top:20px;bottom:auto;max-height:calc(100v
     <h3>分层说明</h3>
     <p><strong>anitabi 补录层：</strong>从 anitabi 中国境内点位按动画电影 / 剧集 / WEB 动画 / 漫画 / 特摄范围补录，同一机位 50 米内已合并，单独标为“anitabi 原始点位”。<strong>平台补录：</strong>来自微博、澎湃新闻实地探访、携程 / 小红书打卡等线索，标为“平台线索 · 待核”，不与原核实层混同。主题乐园、公司总部、创作中心不作为取景地收录；查不到可靠实景的作品不硬凑坐标。</p>
     <p class="small">更新日志：早期从 anitabi 开放 API 补齐点位动画截图，按同名地点补建筑 / 街区对照；陆续替换《我是江小白》《昨日青空》《肆式青春》《一人之下》《铠甲勇士》系列等片内截图与官方对照。已清理 50 个“anitabi 点位 xxxx”技术占位与 5 个同作品同地点重复条。本轮按口径重新分流：建筑 / 文物 / 壁画 / 地名 / 采风等原型参考归入“原型”，剧情设定单独标“剧情地”，真实取景地保留待核。截至本轮：已核 458 组（同机位 359、同建筑 26、同街区 12、原型 49、官方对照 12），待核 185 组，剧情地 85 组，未标 31 组。最后更新：2026-11-29。</p>
+  </div>
+</div>
+
+<div class="modal" id="submit">
+  <div class="modal-card">
+    <button class="x" id="closeSubmit">×</button>
+    <h2>补充线索 / 投稿</h2>
+    <p class="small">填写后会跳转到 GitHub 新建 Issue，登录后提交；作者定期核对收录。作品名与点位名至少填一项。</p>
+    <form id="submitForm">
+      <div class="form-row">
+        <label>类型</label>
+        <select id="fType">
+          <option value="点位线索">新取景地 / 点位线索</option>
+          <option value="新作品">新作品信息</option>
+          <option value="图片补充">剧照 / 实景图片补充</option>
+          <option value="勘误">备注 / 勘误说明</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>作品名 *</label>
+        <input id="fWork" type="text" placeholder="如：哪吒之魔童闹海">
+      </div>
+      <div class="form-row">
+        <label>点位名</label>
+        <input id="fSpot" type="text" placeholder="如：漓江 · 陈塘关">
+      </div>
+      <div class="form-row two">
+        <div><label>城市 / 省份</label><input id="fCity" type="text" placeholder="如：桂林 / 广西"></div>
+        <div><label>取景依据</label>
+          <select id="fBasis">
+            <option value="取景地">真实取景地</option>
+            <option value="原型·采风">原型 / 采风参考</option>
+            <option value="剧情设定">剧情设定地</option>
+            <option value="其他">其他 / 待核</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>剧照 / 实景图链接</label>
+        <input id="fImg" type="url" placeholder="图片网址（可选）">
+      </div>
+      <div class="form-row">
+        <label>出处链接</label>
+        <input id="fSrc" type="url" placeholder="报道 / 官方页面网址（可选）">
+      </div>
+      <div class="form-row">
+        <label>备注说明</label>
+        <textarea id="fNote" rows="3" placeholder="补充细节、坐标线索、核对依据等（可选）"></textarea>
+      </div>
+      <button type="submit" class="submit-go">生成 Issue 并跳转 →</button>
+    </form>
   </div>
 </div>
 
@@ -33915,7 +33974,7 @@ function openDetail(s){
   renderMarkers(); renderList();
 }
 function closeDetail(){ el('detail').classList.remove('show'); state.selectedSpot=null; if(history.replaceState) history.replaceState(null,'',location.pathname+location.search); renderMarkers(); renderList(); }
-document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeDetail(); el('about').classList.remove('show'); lb.classList.remove('show'); } });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeDetail(); el('about').classList.remove('show'); el('submit').classList.remove('show'); lb.classList.remove('show'); } });
 
 /* ---------- 收藏 ---------- */
 function toggleWish(id){
@@ -33976,6 +34035,41 @@ el('aboutBtn').onclick = showAbout;
 el('aboutBtn2').onclick = showAbout;
 el('closeAbout').onclick = ()=>el('about').classList.remove('show');
 el('about').addEventListener('click', e=>{ if(e.target===el('about')) el('about').classList.remove('show'); });
+
+/* ---------- 投稿（GitHub Issue 预填） ---------- */
+const SUBMIT_REPO = '66SHUN66/china-anime-pilgrimage-map';
+function showSubmit(){ el('submit').classList.add('show'); }
+el('submitBtn').onclick = showSubmit;
+el('closeSubmit').onclick = ()=>el('submit').classList.remove('show');
+el('submit').addEventListener('click', e=>{ if(e.target===el('submit')) el('submit').classList.remove('show'); });
+el('submitForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  const work = el('fWork').value.trim();
+  const spot = el('fSpot').value.trim();
+  if(!work && !spot){ toast('请至少填写作品名或点位名'); return; }
+  const type = el('fType').value;
+  const city = el('fCity').value.trim();
+  const basis = el('fBasis').value;
+  const img = el('fImg').value.trim();
+  const src = el('fSrc').value.trim();
+  const note = el('fNote').value.trim();
+  const title = `【${type}】${work||'未命名作品'}${spot?' · '+spot:''}`;
+  const lines = [
+    `- 类型：${type}`,
+    `- 作品：${work||'（待补）'}`,
+    spot?`- 点位：${spot}`:'',
+    city?`- 城市 / 省份：${city}`:'',
+    `- 依据：${basis}`,
+    img?`- 图片：${img}`:'',
+    src?`- 出处：${src}`:'',
+    note?`- 备注：\n  > ${note.replace(/\r?\n/g,'\n  > ')}`:'',
+    '',
+    '> 由地图「补充线索」表单生成，请核对后收录。'
+  ].filter(x=>x!=='').join('\n');
+  const url = `https://github.com/${SUBMIT_REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(lines)}`;
+  window.open(url, '_blank');
+  el('submit').classList.remove('show');
+});
 
 /* ---------- toast ---------- */
 let toastTimer;
