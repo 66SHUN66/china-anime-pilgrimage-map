@@ -121,6 +121,8 @@ h1 span{color:var(--gold2)}
 .spot-empty{padding:10px 8px;color:var(--muted);font-size:11px;line-height:1.6;border-left:2px solid var(--line2)}
 .panel-foot{padding:10px 18px;border-top:1px solid var(--line);font-size:10px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
 .panel-foot button{border:0;background:none;color:var(--gold);font-size:10px}
+.panel-foot button.on{color:var(--gold2);font-weight:700}
+.panel-foot b{color:var(--gold2);font-weight:700}
 /* ---------- 地图 ---------- */
 #mapWrap{flex:1;position:relative;min-width:0;background:#081012}
 #map{position:absolute;inset:0;background:#081012}
@@ -160,6 +162,10 @@ h1 span{color:var(--gold2)}
 .dtop{padding:16px 16px 12px;border-bottom:1px solid var(--line)}
 .dwork{font-size:10px;letter-spacing:.12em;color:var(--gold);text-transform:uppercase}
 .dworktitle{font-family:var(--serif);font-size:19px;font-weight:700;line-height:1.25;margin:6px 0 3px;color:var(--gold2)}
+.dworktitle{cursor:pointer}
+.dworktitle:hover{text-decoration:underline}
+.dwork-arrow{font-size:12px;color:var(--muted)}
+#workBtn{margin-left:0}
 .dtitle{font-family:var(--serif);font-size:16px;line-height:1.3;margin:0 0 6px;color:var(--paper)}
 .dsub{font-size:11px;color:var(--muted);line-height:1.7}
 .dmeta{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
@@ -219,6 +225,13 @@ figure.single.photo img{max-height:31vh}
 .modal-card .small{font-size:10px;color:var(--muted)}
 .modal-card .x{position:absolute;top:14px;right:14px;z-index:3;border:0;background:rgba(0,0,0,.25);color:var(--muted);font-size:18px;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;cursor:pointer}
 .modal-card .x:hover{color:var(--gold2);border-color:var(--line2)}
+.legend-table{display:flex;flex-direction:column;gap:7px;margin:8px 0 10px}
+.lg-row{display:flex;gap:10px;align-items:flex-start;font-size:11px;line-height:1.6;color:var(--paper2)}
+.lg-tag{flex:none;min-width:62px;text-align:center;font-size:10px;letter-spacing:.05em;padding:3px 7px;border:1px solid var(--line2);border-radius:4px;margin-top:1px}
+.lg-tag.ok{color:#a9e8c1;border-color:#3d6b52;background:rgba(22,54,40,.72)}
+.lg-tag.warn{color:#f0c885;border-color:#7a5e2e;background:rgba(72,52,20,.72)}
+.lg-tag.muted{color:#93a09b;border-color:var(--line2)}
+.lg-tag.story{color:#e0b07c;border-color:rgba(196,99,60,.6)}
 .panel-foot>span{display:flex;gap:10px;align-items:center}
 .form-row{margin:10px 0}
 .form-row label{display:block;font-size:10px;letter-spacing:.1em;color:var(--muted);margin-bottom:4px}
@@ -351,8 +364,8 @@ body.slim .detail{left:auto;right:20px;top:20px;bottom:auto;max-height:calc(100v
     <div class="work-hero" id="workHero"></div>
     <div class="list" id="list"></div>
     <footer class="panel-foot">
-      <span>彩色·动画 / 方点·特摄 / 空心·剧情地 / 图片·截图</span>
-      <span><button id="submitBtn">补充线索</button><button id="aboutBtn">关于与来源</button></span>
+      <span>彩色·动画 / 方点·特摄 / 空心·剧情地</span>
+      <span><button id="wishBtnTop">☆ 收藏 <b id="wishN">0</b></button><button id="submitBtn">补充线索</button><button id="aboutBtn">关于与口径</button></span>
     </footer>
   </aside>
   <main id="mapWrap">
@@ -389,14 +402,27 @@ body.slim .detail{left:auto;right:20px;top:20px;bottom:auto;max-height:calc(100v
     <h2>关于这张地图</h2>
     <div class="mbody">
     <h3>这是什么</h3>
-    <p>“次元坐标”把中国动画、动画电影、特摄里出现过的地点，按作品年份落到地图上。金色圆点是动画取景 / 建筑原型，钢蓝方块是特摄取景，空心菱形是<strong>剧情设定地</strong>——角色在故事里去过的中国地点，但剧组并没有到当地实拍。当前共 <strong>231 部作品、759 个地点、31 个省区</strong>（含港澳台）；其中 47 部国产特摄 / 动画为“待考条目”，只进作品表、不生成占位坐标。</p>
-    <h3>数据口径</h3>
-    <p>配对状态分四类：<strong>已核</strong>（同机位 / 同建筑 / 同街区 / 原型 / 官方对照）、<strong>待核</strong>（真实取景地，图还没逐点对上，仍用泛图）、<strong>剧情地</strong>（历史都城、神话地名、虚构古镇等故事设定，不按实景核对）、<strong>未标</strong>（线索待补）。坐标是地点中心点，非拍摄机位；剧情地只代表故事发生地，不冒充实拍。</p>
+    <p>“次元坐标”把中国动画、动画电影、特摄里出现过的地点，按作品年份落到地图上。金色圆点是动画取景 / 建筑原型，钢蓝方块是特摄取景，空心菱形是<strong>剧情设定地</strong>——角色在故事里去过的中国地点，但剧组并没有到当地实拍。当前共 <strong id="abStats">…</strong>；无可靠外景的作品只进片单、不生成占位坐标。</p>
+    <h3>配对口径（证据等级）</h3>
+    <p>每个点位按“图与地核对到什么程度”标注口径，由强到弱如下；详情卡上的色标与下表一致。</p>
+    <div class="legend-table">
+      <div class="lg-row"><span class="lg-tag ok">官方对照</span><span>官方媒体 / 官方物料直接对照同一地点，证据最强。</span></div>
+      <div class="lg-row"><span class="lg-tag ok">同机位</span><span>动画镜头机位与实景一致，可逐帧对应。</span></div>
+      <div class="lg-row"><span class="lg-tag ok">同建筑</span><span>同一座建筑 / 构筑物在片中入镜。</span></div>
+      <div class="lg-row"><span class="lg-tag ok">同街区</span><span>同一片街区 / 街巷风貌入镜。</span></div>
+      <div class="lg-row"><span class="lg-tag ok">原型</span><span>人物、场景或建筑的原型 / 采风参考地，美术设定借鉴自该地，不等于实地实拍。</span></div>
+      <div class="lg-row"><span class="lg-tag warn">待核</span><span>真实取景地线索明确，但剧照尚未逐点核对，暂用泛图，核对后升级。</span></div>
+      <div class="lg-row"><span class="lg-tag muted">未标</span><span>线索待补，尚未判定依据。</span></div>
+      <div class="lg-row"><span class="lg-tag story">剧情地</span><span>故事设定地点，非实拍；只代表剧情发生地，不冒充实拍取景。</span></div>
+    </div>
+    <p>坐标是地点中心点，非拍摄机位；剧情地只代表故事发生地，不按实景核对。</p>
     <h3>来源与版权</h3>
     <p>剧照优先用 anitabi 同一点位截图；没有点位截图时用作品公开剧照并标注“作品剧照”，anitabi 图加载失败会自动回退备用剧照。实景来自公开图片检索，保留平台水印，来源站点与原页链接写在每张详情卡底部。anitabi 点位与截图由用户贡献，按 CC BY-NC-SA 4.0 署名共享。所有图片版权归原作者，仅作个人非商业巡礼参考；如有侵权请在来源页留言或联系作者，<strong>侵权速删</strong>。</p>
     <h3>分层说明</h3>
     <p><strong>anitabi 补录层：</strong>从 anitabi 中国境内点位按动画电影 / 剧集 / WEB 动画 / 漫画 / 特摄范围补录，同一机位 50 米内已合并，单独标为“anitabi 原始点位”。<strong>平台补录：</strong>来自微博、澎湃新闻实地探访、携程 / 小红书打卡等线索，标为“平台线索 · 待核”，不与原核实层混同。主题乐园、公司总部、创作中心不作为取景地收录；查不到可靠实景的作品不硬凑坐标。</p>
-    <p class="small">更新日志：早期从 anitabi 开放 API 补齐点位动画截图，按同名地点补建筑 / 街区对照；陆续替换《我是江小白》《昨日青空》《肆式青春》《一人之下》《铠甲勇士》系列等片内截图与官方对照。已清理 50 个“anitabi 点位 xxxx”技术占位与 5 个同作品同地点重复条。本轮按口径重新分流：建筑 / 文物 / 壁画 / 地名 / 采风等原型参考归入“原型”，剧情设定单独标“剧情地”，真实取景地保留待核。截至本轮：已核 458 组（同机位 359、同建筑 26、同街区 12、原型 49、官方对照 12），待核 185 组，剧情地 85 组，未标 31 组。最后更新：2026-11-29。</p>
+    <h3>当前收录</h3>
+    <p id="abBoard" class="small">…</p>
+    <p class="small">更新日志：早期从 anitabi 开放 API 补齐点位动画截图，按同名地点补建筑 / 街区对照；陆续替换《我是江小白》《昨日青空》《肆式青春》《一人之下》《铠甲勇士》系列等片内截图与官方对照。已清理技术占位与同作品同地点重复条；建筑 / 文物 / 壁画 / 地名 / 采风等原型参考归入“原型”，剧情设定单独标“剧情地”，真实取景地保留待核。</p>
     </div>
   </div>
 </div>
@@ -456,6 +482,7 @@ body.slim .detail{left:auto;right:20px;top:20px;bottom:auto;max-height:calc(100v
           <button type="button" class="ch-btn" id="chMail" hidden>邮件反馈</button>
           <button type="button" class="ch-btn" id="chForm" hidden>在线表单</button>
         </div>
+        <p class="small" style="margin-top:8px">没有 GitHub 账号也可先复制文本或下载线索文件，再转交维护者；邮件 / 表单通道开通后会在此显示。</p>
       </div>
     </form>
     </div>
@@ -1003,7 +1030,7 @@ const WORKS = [
     "realSrc": "http://wlj.jingzhou.gov.cn/ywgz_19/lyzx/202606/t20260609_1115527.shtml",
     "realCredit": "荆州市文化和旅游局",
     "realTitle": "荆州古城宾阳楼城墙全景",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    },
    {
@@ -2218,7 +2245,7 @@ const WORKS = [
     "realSrc": "http://www.news.cn/local/2022-04/29/c_1128609966.htm",
     "realCredit": "新华社 · 陈泽国 摄",
     "realTitle": "张家界天子山石英砂岩峰林",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    }
   ],
@@ -8870,7 +8897,7 @@ const WORKS = [
     "realSrc": "https://www.zgbk.com/ecph/words?SiteID=1&Name=%E6%95%A6%E7%85%8C%E7%9F%B3%E7%AA%9F",
     "realCredit": "中国大百科全书 · 敦煌莫高窟外景",
     "realTitle": "莫高窟九层楼（洞窟外景）",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": "该组仍共用同一张泛剧照，未逐点核对机位；待补对应截图。",
     "id": "yj_mogaoku",
     "name": "莫高窟"
@@ -10205,7 +10232,7 @@ const WORKS = [
     "realSrc": "http://www.nmg.news.cn/20261009/0a0478307fa349b7aaa233d64bc96e37/c.html",
     "realCredit": "新华网（瞰中国）",
     "realTitle": "包头大青山阴山层峦秋色",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    },
    {
@@ -10638,7 +10665,7 @@ const WORKS = [
     "realSrc": "http://ah.news.cn/20241022/daef2f84fbe44d8d84185522b676266d/c.html",
     "realCredit": "新华网",
     "realTitle": "九华山天台景区云海寺群",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    }
   ],
@@ -10701,7 +10728,7 @@ const WORKS = [
     "realSrc": "http://m.toutiao.com/group/7516161548394578483/",
     "realCredit": "人民网 · 李洋 摄",
     "realTitle": "长白山天池火山口湖",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    },
    {
@@ -12181,7 +12208,7 @@ const WORKS = [
     "realSrc": "http://travel.people.com.cn/n/2014/0725/c41570-25339411.html",
     "realCredit": "人民网旅游（中新网图）",
     "realTitle": "罗布泊盐碱壳荒原地貌",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    },
    {
@@ -12206,7 +12233,7 @@ const WORKS = [
     "realSrc": "https://www.xinhuanet.com/travel/qmttsptzt/",
     "realCredit": "新华网",
     "realTitle": "沙坡头黄河与腾格里沙漠绿洲驼队（同景复用）",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    },
    {
@@ -14960,7 +14987,7 @@ const WORKS = [
     "realSrc": "http://wwj.wlt.fj.gov.cn/wwzy/bmww/202408/t20240828_6507557.htm",
     "realCredit": "福建省文物局（成冬冬 摄）",
     "realTitle": "泉港土坑村红砖燕尾脊古厝群",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    },
    {
@@ -14985,7 +15012,7 @@ const WORKS = [
     "realSrc": "http://fj.people.com.cn/n2/2022/0908/c181466-40117085.html",
     "realCredit": "人民网福建频道（杨水英 摄）",
     "realTitle": "埭美古村中轴对称连片红砖燕尾脊院落",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    },
    {
@@ -15010,7 +15037,7 @@ const WORKS = [
     "realSrc": "http://wwj.wlt.fujian.gov.cn/wwzy/wwgy/zsgzlm/202509/t20250929_7016964.htm",
     "realCredit": "福建省文物局",
     "realTitle": "南安蔡氏古民居红砖大厝院落群俯瞰",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    }
   ],
@@ -18109,7 +18136,7 @@ const WORKS = [
     "realSrc": "http://huoyanshan.cn/index.php?catid=17",
     "realCredit": "吐鲁番火焰山旅游景区官网",
     "realTitle": "火焰山红色砂岩沟壑山体与荒漠",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    },
    {
@@ -18134,7 +18161,7 @@ const WORKS = [
     "realSrc": "http://politics.people.com.cn/n1/2022/0717/c1001-32477448.html",
     "realCredit": "人民网（总台记者曹江 摄）",
     "realTitle": "交河故城生土街巷残垣俯瞰",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    },
    {
@@ -18159,7 +18186,7 @@ const WORKS = [
     "realSrc": "https://www.kns.gov.cn/001/001005/20190427/3c8d61d7-6777-4d23-ad30-93e10ec86ab6.html",
     "realCredit": "喀纳斯景区管理委员会官网",
     "realTitle": "喀纳斯湖雪山林海湖景",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    }
   ],
@@ -18683,7 +18710,7 @@ const WORKS = [
     "realSrc": "http://news.wmxa.cn/gundong/201906/631271.html",
     "realCredit": "中新网 · 张涛摄",
     "realTitle": "黄山奇松怪石云海",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    }
   ],
@@ -18875,7 +18902,7 @@ const WORKS = [
     "realSrc": "http://m.toutiao.com/group/7301629284945625609/",
     "realCredit": "云南网",
     "realTitle": "巍宝山道观石牌坊",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    }
   ],
@@ -18914,7 +18941,7 @@ const WORKS = [
     "realSrc": "http://www.news.cn/photo/20250529/a81f5f382b7a4ed4934963ad2136b38a/c.html",
     "realCredit": "新华网 · 新华社王全超 摄",
     "realTitle": "重庆洪崖洞层叠吊脚楼夜景（嘉陵江畔）",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    },
    {
@@ -18939,7 +18966,7 @@ const WORKS = [
     "realSrc": "https://app.xinhuanet.com/news/article.html?articleId=bc5f848c309cf7272d8adeb6eaffd5b8",
     "realCredit": "新华社 · 李博 摄",
     "realTitle": "苏州拙政园荷塘林木航拍",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    },
    {
@@ -19002,7 +19029,7 @@ const WORKS = [
     "realSrc": "http://www.news.cn/politics/2023-10/20/c_1129927337.htm",
     "realCredit": "新华网 · 新华社李前磊 摄",
     "realTitle": "大足石刻宝顶山释迦涅槃圣迹图",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    },
    {
@@ -19027,7 +19054,7 @@ const WORKS = [
     "realSrc": "http://www.xinhuanet.com/20260116/414bdcc5d730408ebbfa73ec4646c091/c.html",
     "realCredit": "新华社 · 张海磊 摄",
     "realTitle": "安岳茗山寺宋代摩崖造像（风化纹理）",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    },
    {
@@ -19052,7 +19079,7 @@ const WORKS = [
     "realSrc": "http://www.xinhuanet.com/20260116/414bdcc5d730408ebbfa73ec4646c091/c.html",
     "realCredit": "新华社 · 张海磊 摄",
     "realTitle": "安岳茗山寺宋代摩崖造像（风化纹理）（同景复用）",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    }
   ],
@@ -19140,7 +19167,7 @@ const WORKS = [
     "realSrc": "https://app.xinhuanet.com/news/article.html?articleId=bc5f848c309cf7272d8adeb6eaffd5b8",
     "realCredit": "新华社 · 李博 摄",
     "realTitle": "苏州拙政园荷塘林木航拍",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    },
    {
@@ -19228,7 +19255,7 @@ const WORKS = [
     "realSrc": "http://www.ncha.gov.cn/art/2026/5/27/art_722_202803.html",
     "realCredit": "国家文物局（泰顺县文物局供图）",
     "realTitle": "泰顺北涧桥木拱廊桥航拍",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    }
   ],
@@ -19266,7 +19293,7 @@ const WORKS = [
     "realSrc": "http://www.sunnews.cn/xmcs/202510/t20251001_369132.html",
     "realCredit": "海西晨报 · 庄家亨 摄",
     "realTitle": "厦门思明南路南洋骑楼街立面",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    },
    {
@@ -19291,7 +19318,7 @@ const WORKS = [
     "realSrc": "http://wwj.wlt.fujian.gov.cn/wwzy/dcbmww/cxb/202602/t20260213_7098923.htm",
     "realCredit": "福建省文物局 · 赖小兵 摄",
     "realTitle": "德化屈斗宫龙窑遗址窑具残件",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    },
    {
@@ -19316,7 +19343,7 @@ const WORKS = [
     "realSrc": "https://ecywang.com/pic/%E6%B1%9F%E8%8B%8F%E5%AE%9C%E5%85%B4+%E9%99%B6%E9%83%BD/",
     "realCredit": "图片素材站转载",
     "realTitle": "宜兴陶都城市湖畔夜景",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    }
   ],
@@ -19442,7 +19469,7 @@ const WORKS = [
     "realSrc": "https://app.xinhuanet.com/news/article.html?articleId=7c1594a96241d795301acc2e3d7e209d",
     "realCredit": "新华社 · 李嘉南 摄",
     "realTitle": "洛阳龙门石窟伊河崖壁窟龛航拍",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    },
    {
@@ -19555,7 +19582,7 @@ const WORKS = [
     "realSrc": "http://www.he.news.cn/20260725/ffb99f0f4885402980571e9f7a97d920/c.html",
     "realCredit": "新华社（张雨樵摄）",
     "realTitle": "承德避暑山庄桥塘水景",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    },
    {
@@ -19605,7 +19632,7 @@ const WORKS = [
     "realSrc": "https://www.bjmy.gov.cn/ywdt/rdgz/202603/t20260327_535522.html",
     "realCredit": "北京市密云区人民政府",
     "realTitle": "密云云蒙山云海山峦",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    },
    {
@@ -19718,7 +19745,7 @@ const WORKS = [
     "realSrc": "https://qdlaoshan.cn/News-info-nid-4824.html",
     "realCredit": "崂山风景区官网（曲先喜 摄）",
     "realTitle": "崂山太清宫山门",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    }
   ],
@@ -19781,7 +19808,7 @@ const WORKS = [
     "realSrc": "https://www.xinhuanet.com/culture/20220608/fb4a9c133f3c4ba692f29ae13d795c03/c.html",
     "realCredit": "新华社",
     "realTitle": "黄山瀑布流云与花岗岩峰林",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    }
   ],
@@ -19857,7 +19884,7 @@ const WORKS = [
     "realSrc": "http://www3.xinhuanet.com/ci/20241125/6e2ddd57cb8f4589be5b7c21709d31eb/c.html",
     "realCredit": "新华网",
     "realTitle": "阿坝羌寨碉楼峡谷航拍（同景复用）",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    },
    {
@@ -19882,7 +19909,7 @@ const WORKS = [
     "realSrc": "http://www3.xinhuanet.com/ci/20241125/6e2ddd57cb8f4589be5b7c21709d31eb/c.html",
     "realCredit": "新华网",
     "realTitle": "理县桃坪羌寨碉楼峡谷航拍",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    },
    {
@@ -19907,7 +19934,7 @@ const WORKS = [
     "realSrc": "http://society.people.com.cn/n1/2023/0720/c1008-40040057.html",
     "realCredit": "人民网（周静圆 摄）",
     "realTitle": "红原草原蓝天白云牧场",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    },
    {
@@ -19932,7 +19959,7 @@ const WORKS = [
     "realSrc": "http://www3.xinhuanet.com/ci/20241125/6e2ddd57cb8f4589be5b7c21709d31eb/c.html",
     "realCredit": "新华网",
     "realTitle": "阿坝羌寨碉楼峡谷航拍（同景复用）",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    }
   ],
@@ -20146,7 +20173,7 @@ const WORKS = [
     "realSrc": "http://yn.people.com.cn/n2/2025/0815/c372453-41322846.html",
     "realCredit": "人民网云南（杨林凯 摄）",
     "realTitle": "西双版纳曼广傣寨掩映雨林",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    },
    {
@@ -20171,7 +20198,7 @@ const WORKS = [
     "realSrc": "https://www.xinhuanet.com/travel/qmttsptzt/",
     "realCredit": "新华网",
     "realTitle": "沙坡头腾格里沙漠驼队（同景复用）",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    },
    {
@@ -20196,7 +20223,7 @@ const WORKS = [
     "realSrc": "https://new.qq.com/rain/a/20230504A0A2PV00",
     "realCredit": "新华社（刘潇 摄）",
     "realTitle": "西安城墙永宁门航拍",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    },
    {
@@ -20221,7 +20248,7 @@ const WORKS = [
     "realSrc": "http://www.news.cn/culture/20220426/49cc467c827941ba96121bd9d2ab31de/c.html",
     "realCredit": "新华社",
     "realTitle": "莫高窟窟区崖壁全景（无人机照片）",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    }
   ],
@@ -20259,7 +20286,7 @@ const WORKS = [
     "realSrc": "http://yn.people.com.cn/n2/2025/0815/c372453-41322846.html",
     "realCredit": "人民网云南（杨林凯 摄）",
     "realTitle": "西双版纳傣寨掩映雨林（同景复用）",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    }
   ],
@@ -20360,7 +20387,7 @@ const WORKS = [
     "realSrc": "https://finance.sina.com.cn/jjxw/2026-01-20/doc-inhhyfur6022577.shtml",
     "realCredit": "新京报 · 薛珺 摄",
     "realTitle": "什刹海后海冰场（冬季冰上活动）",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    },
    {
@@ -20799,7 +20826,7 @@ const WORKS = [
     "realSrc": "http://ah.news.cn/20250625/be18295d8c1c42d3b3e3ddf2f6385efe/c.html",
     "realCredit": "新华网（施亚磊 摄）",
     "realTitle": "休宁齐云山云海天街",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    },
    {
@@ -21156,7 +21183,7 @@ const WORKS = [
     "realSrc": "http://pic.people.com.cn/BIG5/n1/2025/0704/c1016-40515126-9.html",
     "realCredit": "新华社（贝赫 摄）",
     "realTitle": "科尔沁乌兰毛都草原牧群河谷航拍",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    }
   ],
@@ -21323,7 +21350,7 @@ const WORKS = [
     "realSrc": "http://yn.people.com.cn/n2/2026/1029/c372453-41736092-10.html",
     "realCredit": "人民网云南频道（虎遵会 摄）",
     "realTitle": "元谋金沙江峡谷平湖村落航拍",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    }
   ],
@@ -21465,7 +21492,7 @@ const WORKS = [
     "realSrc": "https://toutiao.xzdw.gov.cn/ly/202509/t20250926_609170.html",
     "realCredit": "新华社（晋美多吉 摄）",
     "realTitle": "药王山远眺拉萨布达拉宫",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    },
    {
@@ -21490,7 +21517,7 @@ const WORKS = [
     "realSrc": "http://www.news.cn/culture/20241104/cc2e43f9c6164de8aba5366215f3dabe/c.html?page=2",
     "realCredit": "新华社",
     "realTitle": "德格印经院藏寨峡谷航拍",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    },
    {
@@ -21515,7 +21542,7 @@ const WORKS = [
     "realSrc": "https://www.news.cn/photo/20260527/00a57c9419cf4dc38320f0bc3f3fb545/c.html",
     "realCredit": "新华社（丁增尼达 摄）",
     "realTitle": "那曲羌塘草原雪山牦牛航拍",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    },
    {
@@ -21540,7 +21567,7 @@ const WORKS = [
     "realSrc": "http://www.xinhuanet.com/photo/20260403/e2a375fda629461f8f45a82ba29679ac/c.html",
     "realCredit": "新华社（丁增尼达 摄）",
     "realTitle": "林芝雅鲁藏布大峡谷桃花河谷航拍",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    }
   ],
@@ -21668,7 +21695,7 @@ const WORKS = [
     "realSrc": "http://www.xinhuanet.com/2021-08/16/c_1127766494.htm",
     "realCredit": "新华网",
     "realTitle": "玉树通天河大拐弯河谷",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    }
   ],
@@ -21846,7 +21873,7 @@ const WORKS = [
     "realSrc": "https://www.xinhuanet.com/travel/qmttsptzt/",
     "realCredit": "新华网",
     "realTitle": "沙坡头黄河与腾格里沙漠绿洲驼队（同景复用）",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    },
    {
@@ -22572,7 +22599,7 @@ const WORKS = [
     "realSrc": "http://www.news.cn/local/2022-04/29/c_1128609966.htm",
     "realCredit": "新华社 · 陈泽国 摄",
     "realTitle": "张家界国家森林公园峰林群山",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    }
   ],
@@ -22764,7 +22791,7 @@ const WORKS = [
     "realSrc": "https://www.xinhuanet.com/politics/2019-11/18/c_1125244337.htm",
     "realCredit": "新华社（姜克红 摄）",
     "realTitle": "福安溪邳村船民上岸新居与渔船港湾航拍",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    }
   ],
@@ -23126,7 +23153,7 @@ const WORKS = [
     "realSrc": "https://politics.gmw.cn/2024-08/06/content_37484265.htm",
     "realCredit": "光明网（新华社无人机照片）",
     "realTitle": "隆平平流屯壮寨干栏木楼群",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    }
   ],
@@ -23165,7 +23192,7 @@ const WORKS = [
     "realSrc": "http://jl.people.com.cn/n2/2026/0824/c349771-41675873.html",
     "realCredit": "人民网吉林 · 李洋 摄",
     "realTitle": "长白山林海原始森林",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    }
   ],
@@ -23513,7 +23540,7 @@ const WORKS = [
     "realSrc": "https://finance.people.com.cn/n/2014/0904/c387602-25600912.html",
     "realCredit": "人民网",
     "realTitle": "太仓浏河天妃宫山门明清古建外景",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    },
    {
@@ -23577,7 +23604,7 @@ const WORKS = [
     "realSrc": "https://www.meipian.cn/18pak4dx",
     "realCredit": "美篇·实地参访",
     "realTitle": "分宜宋应星故里赣派古建门楼",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    }
   ],
@@ -31602,7 +31629,7 @@ const WORKS = [
     "realSrc": "http://politics.people.com.cn/n1/2025/0320/c1001-40443134.html",
     "realCredit": "总台央广记者（马喆 摄）",
     "realTitle": "丽江古城四方街",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    },
    {
@@ -32393,7 +32420,7 @@ const WORKS = [
     "realSrc": "http://gd.people.com.cn/n2/2023/0426/c123932-40392630.html",
     "realCredit": "人民网广东频道（韶关市新闻办供图）",
     "realTitle": "韶关丹霞山云海群峰",
-    "imageMatch": "待核",
+    "imageMatch": "原型",
     "pairNote": ""
    }
   ],
@@ -33656,7 +33683,7 @@ function wgs2gcj(lat,lng){
 }
 SPOTS.forEach(s=>{ if(s.lat&&s.lng){ const g=wgs2gcj(s.lat,s.lng); s.lat=g[0]; s.lng=g[1]; } });
 
-const state = { filter:'all', pairFilter:'all', q:'', selectedWork:null, selectedSpot:null, shotZoom:false, wish:JSON.parse(localStorage.getItem('cy-wish')||'[]') };
+const state = { filter:'all', pairFilter:'all', q:'', selectedWork:null, selectedSpot:null, shotZoom:false, wishOnly:false, wish:JSON.parse(localStorage.getItem('cy-wish')||'[]') };
 const el = id => document.getElementById(id);
 const PAIR_EXACT = new Set(['同机位','同建筑','同街区','原型','官方对照']);
 function pairPass(s){
@@ -33688,6 +33715,20 @@ el('cExact').textContent = pairCounts.exact;
 el('cPending').textContent = pairCounts.pending;
 el('cStory').textContent = pairCounts.story;
 el('cUnmarked').textContent = pairCounts.unmarked;
+
+/* 关于弹窗：动态统计与口径看板 */
+(function(){
+  var exact = pairCounts.exact;
+  var statsEl = el('abStats'), boardEl = el('abBoard');
+  if(statsEl) statsEl.textContent = WORKS.length+' 部作品、'+SPOTS.length+' 个地点、'+provinces.length+' 个省区';
+  if(boardEl){
+    var byMatch = {};
+    SPOTS.forEach(s=>{ var k=s.get? s.get('imageMatch') : (s.imageMatch||'未标'); byMatch[k]=(byMatch[k]||0)+1; });
+    var order=['官方对照','同机位','同建筑','同街区','原型','待核','剧情地','未标'];
+    var parts = order.filter(k=>byMatch[k]).map(k=>k+' '+byMatch[k]+' 组');
+    boardEl.textContent = '作品 '+WORKS.length+' · 坐标 '+SPOTS.length+' · 双图 '+SPOTS.filter(s=>s.still&&s.real).length+'；口径：'+parts.join('、')+'。';
+  }
+})();
 
 /* ---------- 地图 ---------- */
 const map = L.map('map', {zoomControl:false, attributionControl:true, minZoom:3, maxZoom:16, zoomSnap:0.5, zoomDelta:0.5}).setView([34.2,108.8],4);
@@ -33765,7 +33806,7 @@ function match(s){
   return norm(s.name+' '+s.city+' '+s.province+' '+s.basis+' '+s.note+' '+s.work.title+' '+s.work.typeName+' '+s.work.note).includes(q);
 }
 function visibleSpots(){
-  return SPOTS.filter(s => spotPass(s) && match(s) && (state.selectedWork ? s.work.id===state.selectedWork : true));
+  return SPOTS.filter(s => spotPass(s) && match(s) && (!state.wishOnly || state.wish.includes(s.id)) && (state.selectedWork ? s.work.id===state.selectedWork : true));
 }
 function inView(s, b){ return s.lat>=b.getSouth() && s.lat<=b.getNorth() && s.lng>=b.getWest() && s.lng<=b.getEast(); }
 function renderMarkers(){
@@ -33860,16 +33901,18 @@ function updateWorkHero(){
 }
 function renderList(){
   const list = el('list');
-  const works = state.selectedWork ? WORKS.filter(w=>w.id===state.selectedWork) : WORKS.filter(workPass);
-  const shown = works.reduce((n,w)=>n+w.spots.filter(s=>spotPass(s)&&match(s)).length,0);
-  const pics = works.reduce((n,w)=>n+w.spots.filter(s=>spotPass(s)&&match(s)&&s.still).length,0);
+  const wishPass = s => !state.wishOnly || state.wish.includes(s.id);
+  const works = state.selectedWork ? WORKS.filter(w=>w.id===state.selectedWork)
+    : WORKS.filter(w=>w.spots.some(s=>spotPass(s)&&match(s)&&wishPass(s)));
+  const shown = works.reduce((n,w)=>n+w.spots.filter(s=>spotPass(s)&&match(s)&&wishPass(s)).length,0);
+  const pics = works.reduce((n,w)=>n+w.spots.filter(s=>spotPass(s)&&match(s)&&wishPass(s)&&s.still).length,0);
   if(!works.length){
-    list.innerHTML = `<div class="spot-empty" style="margin:18px 8px">没有匹配的作品或地点。试试“哪吒”“上海”“铠甲勇士”。</div>`;
+    list.innerHTML = `<div class="spot-empty" style="margin:18px 8px">${state.wishOnly?'还没有收藏的点位。在详情卡点 ☆ 即可加入心愿单。':'没有匹配的作品或地点。试试“哪吒”“上海”“铠甲勇士”。'}</div>`;
     return;
   }
-  list.innerHTML = `<div class="list-head"><span>${state.selectedWork?`${shown} 个地标${pics?` · ${pics} 张截图`:''}`:`${works.length} 部作品 · ${shown} 个坐标`}</span><span>${state.selectedWork?'按行程':'按年份'}</span></div>` +
+  list.innerHTML = `<div class="list-head"><span>${state.wishOnly?`我的收藏 · ${shown} 个点位`:(state.selectedWork?`${shown} 个地标${pics?` · ${pics} 张截图`:''}`:`${works.length} 部作品 · ${shown} 个坐标`)}</span><span>${state.selectedWork?'按行程':'按年份'}</span></div>` +
   works.sort((a,b)=>b.year-a.year).map(w=>{
-    const spots = w.spots.filter(s=>spotPass(s)&&match(s));
+    const spots = w.spots.filter(s=>spotPass(s)&&match(s)&&wishPass(s));
     const isOpen = state.selectedWork===w.id || (state.q && spots.length>0);
     const t = thumbFor(w);
     let ex=0, pd=0, stN=0;
@@ -33984,12 +34027,14 @@ function openDetail(s){
     <button class="dclose" id="dclose">×</button>
     <div class="dtop">
       <div class="dwork">${yearText(w)} · ${w.typeName}</div>
-      <div class="dworktitle">${w.title}</div>
+      <div class="dworktitle" id="dWorkLink" title="查看整部作品的取景地">${w.title} <span class="dwork-arrow">↗</span></div>
       <div class="dtitle">${s.name}</div>
-      <div class="dsub">${s.city&&s.city!==s.province?s.city+" · ":""}${s.province}　|　${s.basis}</div>
+      <div class="dsub">${s.city&&s.city!==s.province?s.city+" · ":""}${s.province}　|　${s.basis}${s.imageMatch?`　|　口径：${s.imageMatch}`:''}</div>
       <div class="dmeta">
         ${story?'<span class="badge story">剧情设定 · 非实拍</span>':''}
-        ${s.still&&s.real?'<span class="badge movie">剧照+实景</span>':(s.still?'<span class="badge movie">有剧照</span>':'')}${s.layer==='anitabi'?'<span class="badge">anitabi 补录</span>':''}
+        ${s.still&&s.real?'<span class="badge movie">剧照+实景</span>':(s.still?'<span class="badge movie">有剧照</span>':'')}
+        ${s.imageMatch?`<span class="badge ${PAIR_EXACT.has(s.imageMatch)?'movie':''}">${s.imageMatch}</span>`:''}
+        ${s.layer==='anitabi'?'<span class="badge">anitabi 补录</span>':''}
       </div>
     </div>
     <div class="dbody">
@@ -33997,7 +34042,10 @@ function openDetail(s){
       <div class="note"><strong>${story?'剧情地':'为什么是这里'}：</strong>${s.note||w.note||'公开资料记录的地点。'}</div>
       <div class="dfoot">
         <a href="${s.source||w.source}" target="_blank" rel="noopener">查看来源 ↗</a>${s.layer==='anitabi'?`<a href="${w.source}" target="_blank" rel="noopener" style="margin-left:12px">anitabi 作品页 ↗</a>`:''}
-        <button id="copyLink" title="复制该点位链接">复制链接</button>
+        <button id="workBtn" title="在地图上查看整部作品的取景地">整部作品 ↗</button>
+        <button id="copyLink" title="复制该点位链接">复制点位</button>
+        <button id="copyWork" title="复制整部作品链接">复制作品链接</button>
+        <button id="shareBtn" title="生成分享海报图">分享图</button>
         <button id="wishBtn">${st?'★ 已收藏':'☆ 收藏'}</button>
       </div>
       <div class="derr">
@@ -34016,6 +34064,19 @@ function openDetail(s){
   el('dclose').onclick = closeDetail;
   el('wishBtn').onclick = ()=>{ toggleWish(s.id); openDetail(s); };
   el('errBtn').onclick = ()=>{ prefillFromSpot(w,s); showSubmit(); };
+  const goWork = ()=>{ closeDetail(); selectWork(w.id); };
+  const workLink = el('workBtn'), workTitle = el('dWorkLink');
+  if(workLink) workLink.onclick = goWork;
+  if(workTitle) workTitle.onclick = goWork;
+  const copyWork = el('copyWork');
+  if(copyWork) copyWork.onclick = async ()=>{
+    const url = location.origin+location.pathname+'#work='+encodeURIComponent(w.id);
+    try{ await navigator.clipboard.writeText(url); toast('作品链接已复制'); }
+    catch(e){ const ta=document.createElement('textarea'); ta.value=url; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); toast('作品链接已复制'); }catch(_){ toast('复制失败，请手动复制地址栏'); } ta.remove(); }
+  };
+  const shareBtn = el('shareBtn');
+  if(shareBtn) shareBtn.onclick = ()=>{ shareCard(w, s); };
   const copyBtn = el('copyLink');
   if(copyBtn) copyBtn.onclick = async ()=>{
     const url = location.href;
@@ -34033,13 +34094,23 @@ function closeDetail(){ el('detail').classList.remove('show'); state.selectedSpo
 document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeDetail(); el('about').classList.remove('show'); el('submit').classList.remove('show'); lb.classList.remove('show'); unlockBody(); } });
 
 /* ---------- 收藏 ---------- */
+function refreshWish(){
+  const n = state.wish.length;
+  const nEl = el('wishN'); if(nEl) nEl.textContent = n;
+  const t = el('wishBtnTop'); if(t) t.classList.toggle('on', state.wishOnly);
+}
 function toggleWish(id){
   if(state.wish.includes(id)) state.wish = state.wish.filter(x=>x!==id);
   else state.wish.push(id);
   localStorage.setItem('cy-wish', JSON.stringify(state.wish));
   toast(state.wish.includes(id)?'已加入心愿单':'已移出心愿单');
-  renderList();
+  refreshWish(); renderList(); renderMarkers();
 }
+el('wishBtnTop').onclick = ()=>{
+  state.wishOnly = !state.wishOnly;
+  if(state.wishOnly && !state.wish.length){ toast('还没有收藏点位'); state.wishOnly=false; }
+  refreshWish(); renderList(); renderMarkers(); drawRoute(); fitSpots();
+};
 
 /* ---------- 筛选 ---------- */
 el('filters').addEventListener('click', e=>{
@@ -34188,6 +34259,57 @@ if(SUBMIT_FORM_URL){
   el('chForm').onclick=()=>{ window.open(SUBMIT_FORM_URL,'_blank'); el('submit').classList.remove('show'); };
 }
 
+/* ---------- 分享海报 ---------- */
+function wrapText(ctx, text, maxW){
+  const out=[]; let line='';
+  for(const ch of String(text||'')){
+    if(ctx.measureText(line+ch).width > maxW && line){ out.push(line); line=ch; }
+    else line+=ch;
+  }
+  if(line) out.push(line);
+  return out;
+}
+function shareCard(w, s){
+  const W=1000, H=1250, pad=80;
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  const ctx=cv.getContext('2d');
+  const grad=ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,'#162326'); grad.addColorStop(1,'#0b1214');
+  ctx.fillStyle=grad; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=w.color||'#d9a95c'; ctx.fillRect(0,0,14,H);
+  ctx.textBaseline='top';
+  ctx.fillStyle='#d9a95c'; ctx.font='600 30px "Noto Sans SC", sans-serif';
+  ctx.fillText('次元坐标 · 中国动漫巡礼地图', pad, pad);
+  ctx.fillStyle='rgba(242,232,213,.55)'; ctx.font='24px "Noto Sans SC", sans-serif';
+  ctx.fillText(`${yearText(w)} · ${w.typeName}`, pad, pad+52);
+  // 作品名
+  ctx.fillStyle='#f0c987'; ctx.font='900 56px "Noto Serif SC", serif';
+  wrapText(ctx, w.title, W-2*pad).forEach((ln,i)=>ctx.fillText(ln, pad, 260+i*64));
+  // 点位名
+  ctx.fillStyle='#f2e8d5'; ctx.font='700 44px "Noto Serif SC", serif';
+  wrapText(ctx, s.name, W-2*pad).forEach((ln,i)=>ctx.fillText(ln, pad, 470+i*56));
+  // 元信息
+  const meta=[`${[s.city,s.province].filter(Boolean).join(' · ')}`, s.basis, s.imageMatch||''].filter(Boolean).join('　|　');
+  ctx.fillStyle='rgba(242,232,213,.7)'; ctx.font='26px "Noto Sans SC", sans-serif';
+  wrapText(ctx, meta, W-2*pad).forEach((ln,i)=>ctx.fillText(ln, pad, 620+i*38));
+  // 看点
+  if(s.note||w.note){
+    ctx.fillStyle='rgba(242,232,213,.85)'; ctx.font='26px "Noto Sans SC", sans-serif';
+    wrapText(ctx, s.note||w.note, W-2*pad).slice(0,4).forEach((ln,i)=>ctx.fillText(ln, pad, 720+i*38));
+  }
+  // 链接
+  ctx.fillStyle='rgba(217,169,92,.9)'; ctx.font='24px "Noto Sans SC", sans-serif';
+  const url=location.origin+location.pathname+'#spot='+encodeURIComponent(s.id);
+  wrapText(ctx, url, W-2*pad).forEach((ln,i)=>ctx.fillText(ln, pad, H-120+i*32));
+  cv.toBlob(blob=>{
+    if(!blob){ toast('海报生成失败'); return; }
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    a.download=(w.title+'-'+s.name).replace(/[\\/:*?"<>|]/g,'_')+'.png';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(a.href); toast('分享海报已下载');
+  },'image/png');
+}
+
 /* ---------- toast ---------- */
 let toastTimer;
 function toast(msg){
@@ -34205,12 +34327,17 @@ el('lbClose').onclick=()=>lb.classList.remove('show');
 lb.addEventListener('click', e=>{ if(e.target===lb) lb.classList.remove('show'); });
 
 /* ---------- 启动 ---------- */
+refreshWish();
 renderList(); renderMarkers();
 function restoreHash(){
   const m = location.hash.match(/spot=([^&]+)/);
-  if(!m) return;
-  const s = SPOTS.find(x=>x.id===decodeURIComponent(m[1]));
-  if(s){ try{ state.selectedWork = s.work.id; updateWorkHero(); openDetail(s); }catch(e){ console.warn('restoreHash failed', e); } }
+  if(m) {
+    const s = SPOTS.find(x=>x.id===decodeURIComponent(m[1]));
+    if(s){ try{ state.selectedWork = s.work.id; updateWorkHero(); openDetail(s); }catch(e){ console.warn('restoreHash failed', e); } }
+    return;
+  }
+  const mw = location.hash.match(/work=([^&]+)/);
+  if(mw){ const w = WORKS.find(x=>x.id===decodeURIComponent(mw[1])); if(w) selectWork(w.id); }
 }
 window.addEventListener('load', ()=>setTimeout(restoreHash, 300));
 setTimeout(restoreHash, 600);
