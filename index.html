@@ -31433,6 +31433,9 @@ const SPOTS = [];
 WORKS.forEach(w => w.spots.forEach(s => { s.work = w; SPOTS.push(s); }));
 const WORK_COLORS = ['#E4572E','#2A9D8F','#3D7EA6','#F2A93B','#6A4C93','#C8557A','#7A9E3F','#B5651D','#4D908E','#577590','#9B5DE5','#D97706'];
 WORKS.forEach((w,i)=>{ w.color = WORK_COLORS[i % WORK_COLORS.length]; });
+/* 同作品本地归档剧照兜底：无专属剧照时复用作品内已归档的同源物料（不引外链） */
+const WORK_LOCAL = {};
+WORKS.forEach(w=>{ WORK_LOCAL[w.id]=(w.spots||[]).map(s=>["still","stillBackup","shot"].map(k=>s[k]).find(u=>typeof u==="string"&&u.startsWith("assets/"))).find(Boolean)||null; });
 /* WGS84 → GCJ-02：高德底图为火星坐标，展示前统一转换，原始坐标仍保留在数据中 */
 function wgs2gcj(lat,lng){
   if(lng<72.004||lng>137.8347||lat<0.8293||lat>55.8271) return [lat,lng];
@@ -31475,7 +31478,7 @@ function kindOf(b){
   return 'prototype';
 }
 function yearText(w){ return w.yearLabel || (Number.isInteger(w.year) && w.year > 1800 ? w.year : '年份不详'); }
-function shotOf(s){ if(s.still) return s.still; if(s.stillBackup) return s.stillBackup; if(s.shot) return s.shot; const p=s.pair&&PAIRS[s.pair]; if(p&&IMG[p.imgs[0]]) return IMG[p.imgs[0]]; if(COVERS[s.work.id]) return IMG[COVERS[s.work.id]]; return null; }
+function shotOf(s){ if(s.still) return s.still; if(s.stillBackup) return s.stillBackup; if(s.shot) return s.shot; if(WORK_LOCAL[s.work.id]) return WORK_LOCAL[s.work.id]; const p=s.pair&&PAIRS[s.pair]; if(p&&IMG[p.imgs[0]]) return IMG[p.imgs[0]]; if(COVERS[s.work.id]) return IMG[COVERS[s.work.id]]; return null; }
 
 /* ---------- 统计 ---------- */
 const provinces = [...new Set(SPOTS.map(s=>s.province))].filter(Boolean);
@@ -31643,7 +31646,7 @@ function fitSpots(list, pad=28){
 /* ---------- 列表 ---------- */
 function thumbFor(w){
   const s = w.spots.find(x=>shotOf(x));
-  if(s) return shotOf(s) && shotOf(s).replace('plan=h360','plan=h160');
+  if(s){ const u=shotOf(s); return u && u.replace('plan=h360','plan=h160'); }
   if(COVERS[w.id]) return IMG[COVERS[w.id]];
   return null;
 }
@@ -31777,12 +31780,13 @@ function pairHTML(s){
   const mainReal = s.real || '';
   const fbReal = /^https:\/\/img[012]\.baidu\.com\//.test(s.realSrc || '') ? (s.realSrc || '') : '';
   const shownReal = mainReal || fbReal;
-  if(shownStill || shownReal){
-    const stillCap = `${s.stillTitle?s.stillTitle+' · ':''}${s.stillCredit||'公开网络'}${s.stillKind==='work'?' · 作品剧照':''}${s.stillSrc?` · <a href="${s.stillSrc}" target="_blank" rel="noopener">来源 ↗</a>`:''}${s.stillBackup?` · 备用 ${s.stillBackupCredit}`:''}`;
+  const stillFb = (!shownStill) ? shotOf(s) : '';
+  if(shownStill || shownReal || stillFb){
+    const stillCap = shownStill ? `${s.stillTitle?s.stillTitle+' · ':''}${s.stillCredit||'公开网络'}${s.stillKind==='work'?' · 作品剧照':''}${s.stillSrc?` · <a href="${s.stillSrc}" target="_blank" rel="noopener">来源 ↗</a>`:''}${s.stillBackup?` · 备用 ${s.stillBackupCredit}`:''}` : (stillFb ? '作品物料 · 非专属剧照' : '公开网络');
     const realCap = `${s.realCredit||'公开网络'}${s.realTitle?` · ${s.realTitle}`:''}${s.realSrc?` · <a href="${s.realSrc}" target="_blank" rel="noopener">来源 ↗</a>`:''}`;
     const match = s.imageMatch?`<div class="matchbadge ${PAIR_EXACT.has(s.imageMatch)?'ok':'warn'}">${s.imageMatch}</div>${s.pairNote?`<div class="matchnote">${s.pairNote}</div>`:''}`:'';
     return `<div class="duo">
-      <figure><span class="lab">剧照</span>${s.imageMatch==='待核'?'<span class="pendingtag">待核 · 泛图</span>':''}${shownStill?`<img src="${shownStill}" data-fb="${mainStill?fbStill:''}" alt="${s.name} 剧照" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.removeAttribute('data-fb')}else{this.style.display='none';this.nextElementSibling.style.display='flex'}"><div class="ph" style="display:none">图源失效 · 待补</div>`:'<div class="ph">剧照待补</div>'}<figcaption>${stillCap}</figcaption></figure>
+      <figure><span class="lab">剧照</span>${s.imageMatch==='待核'?'<span class="pendingtag">待核 · 泛图</span>':''}${shownStill?`<img src="${shownStill}" data-fb="${mainStill?fbStill:''}" alt="${s.name} 剧照" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.removeAttribute('data-fb')}else{this.style.display='none';this.nextElementSibling.style.display='flex'}"><div class="ph" style="display:none">图源失效 · 待补</div>`:(stillFb?`<img src="${stillFb}" alt="${s.name} 作品物料" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="ph" style="display:none">图源失效 · 待补</div>`:'<div class="ph">剧照待补</div>')}<figcaption>${stillCap}</figcaption></figure>
       <figure><span class="lab">实景</span>${shownReal?`<img src="${shownReal}" data-fb="${mainReal?fbReal:''}" alt="${s.name} 实景" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.removeAttribute('data-fb')}else{this.style.display='none';this.nextElementSibling.style.display='flex'}"><div class="ph" style="display:none">实景图源失效 · 待补</div>`:'<div class="ph">实景待补</div>'}<figcaption>${realCap}</figcaption></figure>
     </div>${match}
     <div class="claim">图片版权归原作者与来源网站；保留水印，仅作个人非商业巡礼参考。如有侵权，请在来源页留言或联系作者，<strong>侵权速删</strong>。</div>`;
@@ -32065,12 +32069,15 @@ function shareCard(w, s){
   ctx.fillText('次元坐标 · 中国动漫巡礼地图', pad, pad);
   ctx.fillStyle='rgba(242,232,213,.55)'; ctx.font='24px "Noto Sans SC", sans-serif';
   ctx.fillText(`${yearText(w)} · ${w.typeName}`, pad, pad+52);
+  const pic=shotOf(s);
+  const localPic=(typeof pic==="string"&&pic.startsWith("assets/"))?pic:null;
+  const textW=localPic?W-2*pad-280:W-2*pad;
   // 作品名
   ctx.fillStyle='#f0c987'; ctx.font='900 56px "Noto Serif SC", serif';
-  wrapText(ctx, w.title, W-2*pad).forEach((ln,i)=>ctx.fillText(ln, pad, 260+i*64));
+  wrapText(ctx, w.title, textW).forEach((ln,i)=>ctx.fillText(ln, pad, 260+i*64));
   // 点位名
   ctx.fillStyle='#f2e8d5'; ctx.font='700 44px "Noto Serif SC", serif';
-  wrapText(ctx, s.name, W-2*pad).forEach((ln,i)=>ctx.fillText(ln, pad, 470+i*56));
+  wrapText(ctx, s.name, textW).forEach((ln,i)=>ctx.fillText(ln, pad, 470+i*56));
   // 元信息
   const meta=[`${[s.city,s.province].filter(Boolean).join(' · ')}`, s.basis, s.imageMatch||''].filter(Boolean).join('　|　');
   ctx.fillStyle='rgba(242,232,213,.7)'; ctx.font='26px "Noto Sans SC", sans-serif';
@@ -32084,13 +32091,30 @@ function shareCard(w, s){
   ctx.fillStyle='rgba(217,169,92,.9)'; ctx.font='24px "Noto Sans SC", sans-serif';
   const url=location.origin+location.pathname+'#spot='+encodeURIComponent(s.id);
   wrapText(ctx, url, W-2*pad).forEach((ln,i)=>ctx.fillText(ln, pad, H-120+i*32));
-  cv.toBlob(blob=>{
-    if(!blob){ toast('海报生成失败'); return; }
-    const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
-    a.download=(w.title+'-'+s.name).replace(/[\\/:*?"<>|]/g,'_')+'.png';
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    URL.revokeObjectURL(a.href); toast('分享海报已下载');
-  },'image/png');
+  const finish=()=>{
+    cv.toBlob(blob=>{
+      if(!blob){ toast('海报生成失败'); return; }
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+      a.download=(w.title+'-'+s.name).replace(/[\\/:*?"<>|]/g,'_')+'.png';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(a.href); toast('分享海报已下载');
+    },'image/png');
+  };
+  if(localPic){
+    const img=new Image();
+    const rr=(x,y,iw,ih,r)=>{ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+iw,y,x+iw,y+ih,r); ctx.arcTo(x+iw,y+ih,x,y+ih,r); ctx.arcTo(x,y+ih,x,y,r); ctx.arcTo(x,y,x+iw,y,r); ctx.closePath(); };
+    const draw=()=>{
+      const sx=W-pad-240, sy=150, sw=240, sh=300;
+      ctx.save(); rr(sx,sy,sw,sh,16); ctx.clip();
+      const r=Math.max(sw/img.width, sh/img.height);
+      const dw=img.width*r, dh=img.height*r;
+      ctx.drawImage(img, sx+(sw-dw)/2, sy+(sh-dh)/2, dw, dh);
+      ctx.restore();
+      ctx.strokeStyle='rgba(217,169,92,.5)'; ctx.lineWidth=2; rr(sx,sy,sw,sh,16); ctx.stroke();
+      finish();
+    };
+    img.onload=draw; img.onerror=finish; img.src=localPic;
+  } else finish();
 }
 
 /* ---------- toast ---------- */
