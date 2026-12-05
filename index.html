@@ -102,6 +102,7 @@ h1 span{color:var(--gold2)}
 .badge.series{color:var(--teal);border-color:rgba(79,154,145,.5)}
 .badge.tokusatsu{color:#a9c6d4;border-color:rgba(111,143,163,.55)}
 .badge.story{color:#e0b07c;border-color:rgba(196,99,60,.6)}
+.badge.warn{color:#f0c885;border-color:#7a5e2e;background:rgba(72,52,20,.6)}
 .wregion{font-size:10px;color:var(--muted)}
 .wn{font-size:10px;color:var(--muted);white-space:nowrap;padding-top:4px}
 .spots{display:none;padding:0 4px 10px 52px}
@@ -201,6 +202,10 @@ figure.single.photo img{max-height:31vh}
 .dfoot a{font-size:10px;color:var(--gold2)}
 .dfoot button{border:1px solid var(--line2);background:transparent;color:var(--paper2);border-radius:6px;font-size:10px;padding:7px 9px;cursor:pointer}
 .dfoot #wishBtn{margin-left:auto}
+.dnav{display:flex;align-items:center;justify-content:space-between;margin-top:14px;gap:10px}
+.dnav button{border:1px solid var(--line2);background:transparent;color:var(--paper2);border-radius:6px;font-size:10px;padding:7px 10px;cursor:pointer}
+.dnav button:disabled{opacity:.35;cursor:default}
+.dnav span{font-size:10px;color:var(--muted)}
 .derr{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .derr button{border:1px solid rgba(217,169,92,.55);background:rgba(217,169,92,.12);color:var(--gold2);border-radius:6px;font-size:10px;padding:8px 10px;cursor:pointer;font-weight:600}
 .derr button:hover{border-color:var(--gold);background:rgba(217,169,92,.2)}
@@ -211,8 +216,11 @@ figure.single.photo img{max-height:31vh}
 .toast.show{opacity:1}
 .lightbox{position:fixed;inset:0;z-index:1000;background:rgba(8,16,18,.92);display:none;place-items:center;padding:30px}
 .lightbox.show{display:grid}
-.lightbox img{max-width:92vw;max-height:86vh;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.lightbox img{max-width:92vw;max-height:86vh;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.5);cursor:zoom-out}
 .lb-close{position:absolute;top:18px;right:22px;background:none;border:0;color:#f2e8d5;font-size:28px;cursor:pointer;line-height:1}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.35);border:1px solid var(--line2);color:#f2e8d5;width:44px;height:44px;border-radius:50%;font-size:24px;cursor:pointer;display:grid;place-items:center;z-index:2}
+.lb-nav.prev{left:18px}.lb-nav.next{right:18px}
+.lb-count{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);color:rgba(242,232,213,.8);font-size:15px;letter-spacing:.05em}
 /* 弹窗 */
 .modal{position:fixed;inset:0;z-index:1300;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;padding:22px}
 .modal.show{display:flex}
@@ -385,7 +393,7 @@ body.slim .detail{left:auto;right:20px;top:20px;bottom:auto;max-height:calc(100v
     </div>
     <div class="detail" id="detail"></div>
     <div class="toast" id="toast"></div>
-    <div class="lightbox" id="lightbox"><button class="lb-close" id="lbClose">×</button><img id="lbImg" alt="大图"></div>
+    <div class="lightbox" id="lightbox"><button class="lb-close" id="lbClose">×</button><button class="lb-nav prev" id="lbPrev" aria-label="上一张">‹</button><img id="lbImg" alt="大图"><button class="lb-nav next" id="lbNext" aria-label="下一张">›</button><div class="lb-count" id="lbCount"></div></div>
     <div class="v2tools">
       <button id="tSubmit" title="补充线索 / 勘误反馈" aria-label="补充线索"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></button>
       <button id="tRandom" title="随机一部作品" aria-label="随机一部作品"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20l5-5M21 3l-6 6M4 4l5 5M16 21h5v-5M21 21l-6-6"/></svg></button>
@@ -31439,6 +31447,16 @@ function wgs2gcj(lat,lng){
 }
 SPOTS.forEach(s=>{ if(s.lat&&s.lng){ const g=wgs2gcj(s.lat,s.lng); s.lat=g[0]; s.lng=g[1]; } });
 
+/* 撞车 / 同名双轨派生索引（仅前端标注，不改动原始坐标与条目） */
+const coordGroups = new Map(), nameGroups = new Map();
+const nameKey = s=>String(s.name||'').toLowerCase().replace(/[\s　（）()【】]/g,'');
+const coordKey = s=>s.lat.toFixed(4)+','+s.lng.toFixed(4);
+SPOTS.forEach(s=>{
+  if(s.lat&&s.lng){ const g=coordGroups.get(coordKey(s))||coordGroups.set(coordKey(s),[]).get(coordKey(s)); g.push(s); }
+  const nk=nameKey(s); if(nk){ const g=nameGroups.get(nk)||nameGroups.set(nk,[]).get(nk); g.push(s); }
+});
+function crossPeers(s, groups, keyFn){ const g=groups.get(keyFn(s))||[]; return g.filter(x=>x.id!==s.id && x.work.id!==s.work.id); }
+
 const state = { filter:'all', pairFilter:'all', q:'', selectedWork:null, selectedSpot:null, shotZoom:false, wishOnly:false, wish:JSON.parse(localStorage.getItem('cy-wish')||'[]') };
 const el = id => document.getElementById(id);
 const PAIR_EXACT = new Set(['同机位','同建筑','同街区','原型','官方对照']);
@@ -31518,7 +31536,7 @@ function pinIcon(spot, selected){
 function shotIcon(spot, selected){
   const img = shotOf(spot) && shotOf(spot).replace('plan=h360','plan=h160');
   if(!img) return pinIcon(spot, selected);
-  return L.divIcon({className:'', html:`<div class="shotmark ${selected?'on':''}" style="--pc:${spot.work.color}"><img src="${img}" alt=""><span></span></div>`, iconSize:[52,52], iconAnchor:[26,26]});
+  return L.divIcon({className:'', html:`<div class="shotmark ${selected?'on':''}" style="--pc:${spot.work.color}"><img src="${img}" alt="" decoding="async"><span></span></div>`, iconSize:[52,52], iconAnchor:[26,26]});
 }
 
 function spotPass(s){
@@ -31540,8 +31558,8 @@ function workPass(w){
   if(state.filter === 'platform') return w.spots.some(s=>s.layer==='platform');
   if(state.filter === 'anitabi') return w.spots.some(s=>s.layer==='anitabi');
   if(state.q){
-    const q = norm(state.q);
-    const own = norm(w.title+' '+w.note+' '+w.region+' '+w.typeName).includes(q);
+    const toks = qTokens(state.q);
+    const own = toks.length && toks.every(t=>norm(w.title+' '+w.note+' '+w.region+' '+w.typeName).includes(t));
     if(!own && !w.spots.some(s=>match(s))) return false;
     if(own) return true;
   }
@@ -31554,12 +31572,13 @@ function workPass(w){
   return true;
 }
 const TRAD2SIM = {'園':'园','車':'车','場':'场','橋':'桥','龍':'龙','臺':'台','樓':'楼','東':'东','廣':'广','區':'区','國':'国','際':'际','華':'华','廳':'厅','長':'长','樂':'乐','館':'馆','觀':'观','陽':'阳','電':'电','門':'门','廟':'庙','遊':'游','號':'号','島':'岛','鐘':'钟','灣':'湾','體':'体','劇':'剧','風':'风','雲':'云','報':'报','邊':'边','陰':'阴','鄉':'乡','鎮':'镇','縣':'县','會':'会','問':'问','間':'间','開':'开','關':'关','碼':'码','頭':'头','漁':'渔','嶼':'屿','峽':'峡','灘':'滩','從':'从','線':'线','發':'发','畫':'画','聲':'声','葉':'叶','萬':'万','與':'与','對':'对','為':'为','後':'后','個':'个','們':'们','這':'这','裡':'里','過':'过','還':'还','進':'进','運':'运','雙':'双','書':'书','詩':'诗','詞':'词','語':'语','錄':'录','鋪':'铺','買':'买','賣':'卖','貴':'贵','娛':'娱','覽':'览','醫':'医','學':'学','圖':'图','紀':'纪','嶺':'岭','樑':'梁'};
-const ALIAS = [['嚤囉','摩罗'],['囉街','罗街']];
-function norm(t){ let s=String(t==null?'':t).toLowerCase().replace(/[\s　]+/g,''); s=s.split('').map(c=>TRAD2SIM[c]||c).join(''); for(const [a,b] of ALIAS){ s=s.split(a).join(b); } return s; }
+const ALIAS = [['嚤囉','摩罗'],['囉街','罗街'],['哪吒2','哪吒之魔童闹海'],['哪吒魔童闹海','哪吒之魔童闹海'],['罗小黑2','罗小黑战记2'],['浪浪山','浪浪山小妖怪'],['茶啊二中','茶啊二中']];
+function norm(t){ let s=String(t==null?'':t).toLowerCase().replace(/[\s　]+/g,''); s=s.split('').map(c=>TRAD2SIM[c]||c).join(''); for(const [a,b] of ALIAS){ s=s.split(a).join(b); } s=s.replace(/[^\w一-龥]/g,''); return s; }
+function qTokens(q){ return norm(q).split(/[^0-9a-z一-龥]+/).filter(Boolean).map(t=>t.replace(/[0-9]+$/,'')); }
 function match(s){
   if(!state.q) return true;
-  const q = norm(state.q);
-  return norm(s.name+' '+s.city+' '+s.province+' '+s.basis+' '+s.note+' '+s.work.title+' '+s.work.typeName+' '+s.work.note).includes(q);
+  const target=norm(s.name+' '+s.city+' '+s.province+' '+s.basis+' '+s.note+' '+s.work.title+' '+s.work.typeName+' '+s.work.note);
+  return qTokens(state.q).every(t=>target.includes(t));
 }
 function visibleSpots(){
   return SPOTS.filter(s => spotPass(s) && match(s) && (!state.wishOnly || state.wish.includes(s.id)) && (state.selectedWork ? s.work.id===state.selectedWork : true));
@@ -31777,6 +31796,8 @@ function openDetail(s){
   state.selectedSpot = s.id;
   const w = s.work;
   const st = state.wish.includes(s.id)?'on':'';
+  const sib = w.spots;
+  const sibIdx = sib.indexOf(s);
   const story = s.story;
   if(history.replaceState) history.replaceState(null,'', '#spot='+encodeURIComponent(s.id));
   el('detail').innerHTML = `
@@ -31791,11 +31812,14 @@ function openDetail(s){
         ${s.still&&s.real?'<span class="badge movie">剧照+实景</span>':(s.still?'<span class="badge movie">有剧照</span>':'')}
         ${s.imageMatch?`<span class="badge ${PAIR_EXACT.has(s.imageMatch)?'movie':''}">${s.imageMatch}</span>`:''}
         ${s.layer==='anitabi'?'<span class="badge">anitabi 补录</span>':''}
+        ${(()=>{const cp=crossPeers(s,coordGroups,coordKey); return cp.length?`<span class="badge warn" title="另有 ${cp.length} 个其他作品点位落在同一坐标">同址 ${cp.length+1} 处</span>`:'';})()}
+        ${(()=>{const np=crossPeers(s,nameGroups,nameKey); return np.length?`<span class="badge warn" title="跨作品同名条目，请注意区分">同名双轨 ${np.length+1}</span>`:'';})()}
       </div>
     </div>
     <div class="dbody">
       ${pairHTML(s)}
       <div class="note"><strong>${story?'剧情地':'为什么是这里'}：</strong>${s.note||w.note||'公开资料记录的地点。'}</div>
+      ${sib.length>1?`<div class="dnav"><button id="navPrev" ${sibIdx<=0?'disabled':''}>← 上一点</button><span>${sibIdx+1} / ${sib.length}</span><button id="navNext" ${sibIdx>=sib.length-1?'disabled':''}>下一点 →</button></div>`:''}
       <div class="dfoot">
         <a href="${s.source||w.source}" target="_blank" rel="noopener">查看来源 ↗</a>${s.layer==='anitabi'?`<a href="${w.source}" target="_blank" rel="noopener" style="margin-left:12px">anitabi 作品页 ↗</a>`:''}
         <button id="workBtn" title="在地图上查看整部作品的取景地">整部作品 ↗</button>
@@ -31833,6 +31857,9 @@ function openDetail(s){
   };
   const shareBtn = el('shareBtn');
   if(shareBtn) shareBtn.onclick = ()=>{ shareCard(w, s); };
+  const navPrev=el('navPrev'), navNext=el('navNext');
+  if(navPrev) navPrev.onclick=()=>{ if(sibIdx>0) openDetail(sib[sibIdx-1]); };
+  if(navNext) navNext.onclick=()=>{ if(sibIdx<sib.length-1) openDetail(sib[sibIdx+1]); };
   const copyBtn = el('copyLink');
   if(copyBtn) copyBtn.onclick = async ()=>{
     const url = location.href;
@@ -31847,7 +31874,7 @@ function openDetail(s){
   renderMarkers(); renderList();
 }
 function closeDetail(){ el('detail').classList.remove('show'); state.selectedSpot=null; if(history.replaceState) history.replaceState(null,'',location.pathname+location.search); renderMarkers(); renderList(); }
-document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeDetail(); el('about').classList.remove('show'); el('submit').classList.remove('show'); lb.classList.remove('show'); unlockBody(); } });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeDetail(); el('about').classList.remove('show'); el('submit').classList.remove('show'); lb.classList.remove('show'); unlockBody(); } else if(lb.classList.contains('show') && (e.key==='ArrowLeft'||e.key==='ArrowRight')){ lbShow(lbIdx+(e.key==='ArrowLeft'?-1:1)); } });
 
 /* ---------- 收藏 ---------- */
 function refreshWish(){
@@ -32074,12 +32101,26 @@ function toast(msg){
 }
 
 /* ---------- 灯箱 ---------- */
-const lb=el('lightbox'), lbImg=el('lbImg');
+const lb=el('lightbox'), lbImg=el('lbImg'), lbCount=el('lbCount');
+let lbList=[], lbIdx=0;
+function lbShow(i){
+  if(!lbList.length) return;
+  lbIdx=(i+lbList.length)%lbList.length;
+  lbImg.src=lbList[lbIdx];
+  lbCount.textContent=lbList.length>1?`${lbIdx+1} / ${lbList.length}`:'';
+}
 document.addEventListener('click', e=>{
   const img=e.target.closest('#detail img');
-  if(img && img.src){ lbImg.src=img.src; lb.classList.add('show'); }
+  if(img && img.src){
+    lbList=[...document.querySelectorAll('#detail img')].filter(x=>x.src && x.style.display!=='none').map(x=>x.src);
+    const i=lbList.indexOf(img.src);
+    lbShow(i<0?0:i);
+    lb.classList.add('show');
+  }
 });
 el('lbClose').onclick=()=>lb.classList.remove('show');
+el('lbPrev').onclick=()=>lbShow(lbIdx-1);
+el('lbNext').onclick=()=>lbShow(lbIdx+1);
 lb.addEventListener('click', e=>{ if(e.target===lb) lb.classList.remove('show'); });
 
 /* ---------- 启动 ---------- */
@@ -32204,6 +32245,7 @@ body.v2 .badge.series{background:#e2f0ec;color:#207667;border-color:#bfe0d8}
 body.v2 .badge.comic{background:#e7edf5;color:#3b648c;border-color:#cbd9e8}
 body.v2 .badge.tokusatsu{background:#e7f1e8;color:#407a45;border-color:#c9dfcc}
 body.v2 .badge.story{background:#f3ecf7;color:#79508f;border-color:#ddcce8}
+body.v2 .badge.warn{background:#fbf1dd;color:#9a7428;border-color:#ecd3a2}
 body.v2 .spot{border-top:1px solid rgba(25,35,30,.07)}
 body.v2 .spot .sname,body.v2 .sname b{color:#26302b}
 body.v2 .spot .smeta,body.v2 .smeta{color:#7d857e}
