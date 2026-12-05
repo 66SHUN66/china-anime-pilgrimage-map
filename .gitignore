@@ -1,0 +1,7 @@
+# 巡检临时报表与本地草稿，不进版本库
+_link_report.json
+_audit_data.json
+_*.json
+_*.py
+_*.txt
+*.before-*
