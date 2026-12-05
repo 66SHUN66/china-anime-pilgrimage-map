@@ -12,7 +12,7 @@
 import re, json, pathlib, sys, urllib.request, urllib.error, concurrent.futures, collections
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-HTML = ROOT / "次元坐标-中国动漫巡礼地图-全量双图版.html"
+HTML = next((p for p in [ROOT / "次元坐标-中国动漫巡礼地图-全量双图版.html", ROOT / "index.html"] if p.exists()), ROOT / "index.html")
 REPORT = ROOT / "_link_report.json"
 EXACT = {"同机位", "同建筑", "同街区", "原型", "官方对照"}
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"

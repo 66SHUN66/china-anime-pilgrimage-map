@@ -18,7 +18,7 @@
 import re, json, pathlib, sys, urllib.parse, collections
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-HTML = ROOT / "次元坐标-中国动漫巡礼地图-全量双图版.html"
+HTML = next((p for p in [ROOT / "次元坐标-中国动漫巡礼地图-全量双图版.html", ROOT / "index.html"] if p.exists()), ROOT / "index.html")
 EXACT = {"同机位", "同建筑", "同街区", "原型", "官方对照"}
 
 
