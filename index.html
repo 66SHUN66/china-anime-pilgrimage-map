@@ -31681,7 +31681,7 @@ function updateWorkHero(){
   const t = thumbFor(w);
   const shots = w.spots.filter(s=>s.still).length;
   box.innerHTML = `<div class="hero-top">
-      <div class="hero-cover" style="--pc:${w.color}">${t?`<img src="${t}" alt="" data-kind="still" onerror="imgFail(this)">:w.title.slice(0,1)}</div>
+      <div class="hero-cover" style="--pc:${w.color}">${t?`<img src="${t}" alt="" data-kind="still" onerror="imgFail(this)">`:w.title.slice(0,1)}</div>
       <div class="hero-info">
         <div class="hero-kicker">${yearText(w)} · ${w.typeName}</div>
         <div class="hero-title">${w.title}</div>
